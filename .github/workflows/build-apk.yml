@@ -20,13 +20,21 @@ distribution: 'temurin'
 java-version: '17'
 ​- name: Set up Android SDK
 uses: android-actions/setup-android@v3
-​- name: Prepare web directory
-run: mkdir -p www && cp spectrolab_key_to_steel.html www/index.html
-​- name: Initialize Capacitor and build Android APK
+​- name: Prepare web app and Capacitor config
+run: |
+mkdir -p www
+cp spectrolab_key_to_steel.html www/index.html
+cat << 'EOF' > capacitor.config.json
+{
+"appId": "com.spectrolab.keytosteel",
+"appName": "SPECTROLAB Key",
+"webDir": "www"
+}
+EOF
+​- name: Install Capacitor and build APK
 run: |
 npm init -y
 npm install @capacitor/core @capacitor/cli @capacitor/android
-npx cap init "SPECTROLAB Key" com.spectrolab.keytosteel --web-dir=www
 npx cap add android
 npx cap sync android
 cd android
