@@ -18,6 +18,8 @@ uses: actions/setup-java@v4
 with:
 distribution: 'temurin'
 java-version: '17'
+​- name: Set up Android SDK
+uses: android-actions/setup-android@v3
 ​- name: Prepare web assets
 run: |
 mkdir -p www
@@ -28,9 +30,11 @@ npm init -y
 npm install @capacitor/core @capacitor/cli @capacitor/android
 npx cap init "SPECTROLAB Key" "com.spectrolab.keytosteel" --web-dir=www
 npx cap add android
+npx cap sync android
 ​- name: Build Debug APK
 run: |
 cd android
+chmod +x gradlew
 ./gradlew assembleDebug
 ​- name: Upload APK artifact
 uses: actions/upload-artifact@v4
