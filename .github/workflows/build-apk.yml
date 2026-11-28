@@ -9,6 +9,10 @@ runs-on: ubuntu-latest
 ​steps:
 - name: Checkout repository
 uses: actions/checkout@v4
+​- name: Set up Node.js
+uses: actions/setup-node@v4
+with:
+node-version: '20'
 ​- name: Set up Java
 uses: actions/setup-java@v4
 with:
@@ -16,108 +20,20 @@ distribution: 'temurin'
 java-version: '17'
 ​- name: Set up Android SDK
 uses: android-actions/setup-android@v3
-​- name: Build Android WebView APK
+​- name: Build Debug APK
 run: |
-mkdir -p app/src/main/java/com/spectrolab/keytosteel
-mkdir -p app/src/main/assets
-​cp spectrolab_key_to_steel.html app/src/main/assets/index.html
-​cat << 'EOF' > settings.gradle
-rootProject.name = "SPECTROLAB Key"
-include(":app")
-EOF
-​cat << 'EOF' > build.gradle
-buildscript {
-repositories {
-google()
-mavenCentral()
-}
-dependencies {
-classpath "com.android.tools.build:gradle:8.2.2"
-}
-}
-allprojects {
-repositories {
-google()
-mavenCentral()
-}
-}
-EOF
-​cat << 'EOF' > app/build.gradle
-plugins {
-id "com.android.application"
-}
-android {
-namespace "com.spectrolab.keytosteel"
-compileSdk 34
-​defaultConfig {
-applicationId "com.spectrolab.keytosteel"
-minSdk 23
-targetSdk 34
-versionCode 1
-versionName "1.0"
-}
-​buildTypes {
-release {
-minifyEnabled false
-}
-debug {
-minifyEnabled false
-}
-}
-​compileOptions {
-sourceCompatibility JavaVersion.VERSION_17
-targetCompatibility JavaVersion.VERSION_17
-}
-}
-dependencies {
-implementation "androidx.appcompat:appcompat:1.6.1"
-}
-EOF
-​cat << 'EOF' > app/src/main/AndroidManifest.xml
-<?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
-<uses-permission android:name="android.permission.INTERNET" />
-<application
-android:label="SPECTROLAB Key"
-android:usesCleartextTraffic="true"
-android:theme="@style/Theme.AppCompat.Light.NoActionBar">
-<activity
-android:name=".MainActivity"
-android:exported="true"
-android:configChanges="orientation|screenSize|keyboardHidden">
-<intent-filter>
-<action android:name="android.intent.action.MAIN" />
-<category android:name="android.intent.category.LAUNCHER" />
-</intent-filter>
-</activity>
-</application>
-</manifest>
-EOF
-​cat << 'EOF' > app/src/main/java/com/spectrolab/keytosteel/MainActivity.java
-package com.spectrolab.keytosteel;
-​import android.os.Bundle;
-import android.webkit.WebSettings;
-import android.webkit.WebView;
-import android.webkit.WebViewClient;
-import androidx.appcompat.app.AppCompatActivity;
-​public class MainActivity extends AppCompatActivity {
-@Override
-protected void onCreate(Bundle savedInstanceState) {
-super.onCreate(savedInstanceState);
-WebView webView = new WebView(this);
-WebSettings settings = webView.getSettings();
-settings.setJavaScriptEnabled(true);
-settings.setDomStorageEnabled(true);
-settings.setAllowFileAccess(true);
-webView.setWebViewClient(new WebViewClient());
-webView.loadUrl("file:///android_asset/index.html");
-setContentView(webView);
-}
-}
-EOF
-​gradle assembleDebug --no-daemon
+mkdir -p www
+cp spectrolab_key_to_steel.html www/index.html
+npm init -y
+npm install @capacitor/core @capacitor/cli @capacitor/android
+npx cap init "SPECTROLAB Key" "com.spectrolab.keytosteel" --web-dir=www
+npx cap add android
+npx cap sync android
+cd android
+chmod +x gradlew
+./gradlew assembleDebug --no-daemon
 ​- name: Upload APK artifact
 uses: actions/upload-artifact@v4
 with:
 name: spectrolab-key-to-steel-apk
-path: app/build/outputs/apk/debug/app-debug.apk
+path: android/app/build/outputs/apk/debug/app-debug.apk
