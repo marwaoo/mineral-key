@@ -1,0 +1,3196 @@
+```html
+<!DOCTYPE html>```html
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مفتاح المعادن الذكي — مساعد SPECTROLAB المخبري</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Cairo & JetBrains Mono for technical codes -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Cairo', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        lab: {
+                            900: '#0b1120',
+                            800: '#131c31',
+                            700: '#1e293b',
+                            accent: '#0284c7',
+                            steel: '#475569'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        .dark ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #94a3b8;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
+
+        /* Force LTR for chemical symbols, numbers, and metallurgical standards */
+        .ltr-code {
+            direction: ltr;
+            display: inline-block;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Print Media Styles for Laboratory Reports */
+        @media print {
+            body {
+                background: white !important;
+                color: black !important;
+                font-size: 12pt;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-only {
+                display: block !important;
+            }
+            .print-card {
+                border: 1px solid #cbd5e1 !important;
+                box-shadow: none !important;
+                break-inside: avoid;
+                margin-bottom: 1rem;
+            }
+            header {
+                position: static !important;
+                border-bottom: 2px solid #0f172a !important;
+                background: white !important;
+                color: black !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 dark:bg-lab-900 dark:text-slate-100 transition-colors duration-200 min-h-screen flex flex-col">
+
+    <!-- Top Notification Toast Container -->
+    <div id="toast-container" class="fixed bottom-5 left-5 z-50 flex flex-col gap-2 no-print"></div>
+
+    <!-- Header & Navigation Bar -->
+    <header class="bg-slate-900 text-white shadow-lg sticky top-0 z-40 border-b border-slate-700">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-4">
+            <!-- Brand & Title -->
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-sky-500 to-blue-700 flex items-center justify-center shadow-md border border-sky-400/30">
+                    <i class="fa-solid fa-atom text-xl text-white"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-lg sm:text-xl font-bold tracking-tight">مفتاح المعادن الذكي</h1>
+                        <span class="px-2 py-0.5 text-xs font-mono font-semibold bg-sky-500/20 text-sky-300 border border-sky-500/40 rounded-md">SPECTROLAB OES</span>
+                    </div>
+                    <p class="text-xs text-slate-400">نظام المطابقة الكيميائية والمواصفات القياسية للمختبرات المعدنية</p>
+                </div>
+            </div>
+
+            <!-- Action Controls -->
+            <div class="flex flex-wrap items-center gap-2 no-print">
+                <button onclick="openAddAlloyModal()" class="px-3 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold rounded-lg shadow transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-plus"></i>
+                    <span>إضافة سبيكة</span>
+                </button>
+                
+                <button onclick="exportDatabaseJSON()" title="نسخ احتياطي لقاعدة البيانات" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-medium rounded-lg border border-slate-700 transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-download"></i>
+                    <span class="hidden md:inline">تصدير JSON</span>
+                </button>
+
+                <label title="استيراد قاعدة بيانات" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-medium rounded-lg border border-slate-700 transition flex items-center gap-1.5 cursor-pointer">
+                    <i class="fa-solid fa-upload"></i>
+                    <span class="hidden md:inline">استيراد</span>
+                    <input type="file" id="import-json-input" accept=".json" class="hidden" onchange="importDatabaseJSON(event)">
+                </label>
+
+                <button onclick="window.print()" class="px-3 py-2 bg-sky-600 hover:bg-sky-500 text-white text-sm font-semibold rounded-lg shadow transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-print"></i>
+                    <span class="hidden sm:inline">طباعة التقرير</span>
+                </button>
+
+                <button onclick="toggleDarkMode()" id="theme-toggle" class="p-2.5 bg-slate-800 hover:bg-slate-700 text-amber-400 rounded-lg border border-slate-700 transition" title="تبديل المظهر الليلي/النهاري">
+                    <i class="fa-solid fa-moon" id="theme-icon"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- View Switcher Tabs -->
+        <div class="bg-slate-800/90 border-t border-slate-700/80 no-print">
+            <div class="max-w-7xl mx-auto px-4 flex gap-1 overflow-x-auto">
+                <button onclick="switchTab('spectrolab')" id="tab-spectrolab" class="tab-btn px-4 py-2.5 text-sm font-bold border-b-2 border-sky-400 text-sky-400 flex items-center gap-2 whitespace-nowrap transition">
+                    <i class="fa-solid fa-microscope"></i>
+                    <span>مطابقة تحليل SPECTROLAB الفورية</span>
+                </button>
+                <button onclick="switchTab('database')" id="tab-database" class="tab-btn px-4 py-2.5 text-sm font-semibold border-b-2 border-transparent text-slate-300 hover:text-white flex items-center gap-2 whitespace-nowrap transition">
+                    <i class="fa-solid fa-table-list"></i>
+                    <span>دليل مفتاح المعادن الشامل (<span id="db-count-badge">0</span>)</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Print Header (Only visible when printing) -->
+    <div class="hidden print-only max-w-7xl mx-auto px-4 pt-4 pb-2 border-b border-slate-300 mb-4">
+        <div class="flex justify-between items-center">
+            <div>
+                <h2 class="text-xl font-bold">تقرير الفحص الكيميائي والمطابقة المعدنية (SPECTROLAB OES)</h2>
+                <p class="text-sm text-slate-600">مختبر ضبط الجودة والتحليل الطيفي</p>
+            </div>
+            <div class="text-left font-mono text-xs text-slate-600" id="print-timestamp"></div>
+        </div>
+        <div class="mt-2 pt-1.5 border-t border-slate-200 text-left font-mono text-xs text-slate-600 ltr-code">
+            Developed by Marwan Motlak
+        </div>
+    </div>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6">
+
+        <!-- ===================================================================== -->
+        <!-- SECTION 1: SPECTROLAB OES ANALYZER & AUTO-MATCHER                     -->
+        <!-- ===================================================================== -->
+        <section id="view-spectrolab" class="space-y-6">
+            
+            <!-- Spectrometer Input Console -->
+            <div class="bg-white dark:bg-lab-800 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 p-5 print-card">
+                <div class="flex flex-wrap items-center justify-between gap-4 pb-4 mb-5 border-b border-slate-200 dark:border-slate-700">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                            إدخال قراءات التحليل الطيفي (SPECTROLAB wt%)
+                        </h2>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">أدخل النسب المئوية للعناصر الظاهرة على شاشة الجهاز لتحديد السبيكة المطابقة وفحص التجاوزات</p>
+                    </div>
+
+                    <!-- Matrix Selector & Quick Presets -->
+                    <div class="flex flex-wrap items-center gap-2 no-print">
+                        <div class="flex items-center bg-slate-100 dark:bg-slate-900 p-1 rounded-lg border border-slate-200 dark:border-slate-700">
+                            <span class="text-xs font-bold px-2 text-slate-500">الأساس (Matrix):</span>
+                            <select id="oes-matrix" onchange="updateBalanceElement()" class="bg-white dark:bg-slate-800 text-sm font-mono font-bold px-2.5 py-1 rounded border border-slate-300 dark:border-slate-600 text-sky-700 dark:text-sky-400 focus:outline-none">
+                                <option value="Fe">Fe (حديد / فولاذ)</option>
+                                <option value="Al">Al (ألومنيوم)</option>
+                                <option value="Cu">Cu (نحاس)</option>
+                            </select>
+                        </div>
+
+                        <div class="flex flex-wrap gap-1.5">
+                            <button onclick="loadPreset('1045')" class="px-2.5 py-1.5 text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 rounded-lg border border-slate-300 dark:border-slate-600 transition">
+                                تجربة: فولاذ <span class="ltr-code font-bold">C45 / 1045</span>
+                            </button>
+                            <button onclick="loadPreset('304')" class="px-2.5 py-1.5 text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 rounded-lg border border-slate-300 dark:border-slate-600 transition">
+                                تجربة: ستانلس <span class="ltr-code font-bold">304</span>
+                            </button>
+                            <button onclick="loadPreset('4140')" class="px-2.5 py-1.5 text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 rounded-lg border border-slate-300 dark:border-slate-600 transition">
+                                تجربة: سبائكي <span class="ltr-code font-bold">42CrMo4</span>
+                            </button>
+                            <button onclick="loadPreset('6061')" class="px-2.5 py-1.5 text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 rounded-lg border border-slate-300 dark:border-slate-600 transition">
+                                تجربة: ألومنيوم <span class="ltr-code font-bold">6061</span>
+                            </button>
+                            <button onclick="clearSpectrometerInputs()" class="px-2.5 py-1.5 text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 dark:bg-rose-900/30 dark:text-rose-300 rounded-lg border border-rose-200 dark:border-rose-800 transition">
+                                <i class="fa-solid fa-eraser"></i> تصفير
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sample Metadata Row -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-5">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">رقم العينة / الصبة (Sample / Heat ID)</label>
+                        <input type="text" id="sample-id" placeholder="مثال: H-2026-884" class="w-full px-3 py-2 text-sm font-mono bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">المواصفة المستهدفة (اختياري للمقارنة المباشرة)</label>
+                        <select id="target-grade-select" onchange="runSpectrometerMatch()" class="w-full px-3 py-2 text-sm bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                            <option value="">-- بحث تلقائي شامل في كل قاعدة البيانات --</option>
+                        </select>
+                    </div>
+                    <div class="flex items-end">
+                        <div class="w-full bg-slate-100 dark:bg-slate-900 px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 flex justify-between items-center">
+                            <span class="text-xs font-semibold text-slate-500">المتبقي (Balance <span id="balance-symbol" class="font-mono font-bold text-slate-800 dark:text-slate-200">Fe</span>):</span>
+                            <span id="balance-value" class="font-mono font-bold text-base text-sky-600 dark:text-sky-400">100.000 %</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Elemental Channels Grid (Mimicking SPECTROLAB Spark Analyzer Channels) -->
+                <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-7 gap-3" id="elements-input-grid">
+                    <!-- Generated dynamically via JS -->
+                </div>
+
+                <!-- Action Button -->
+                <div class="mt-6 flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-slate-200 dark:border-slate-700 no-print">
+                    <div class="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-2">
+                        <i class="fa-solid fa-circle-info text-sky-500"></i>
+                        <span>تلميح: اترك الخانة فارغة للعناصر غير المقاسة أو غير الموجودة في العينة.</span>
+                    </div>
+                    <button onclick="runSpectrometerMatch()" class="w-full sm:w-auto px-6 py-3 bg-gradient-to-r from-sky-600 to-blue-700 hover:from-sky-500 hover:to-blue-600 text-white font-bold rounded-xl shadow-md hover:shadow-lg transition flex items-center justify-center gap-2 text-base">
+                        <i class="fa-solid fa-magnifying-glass-chart"></i>
+                        <span>مطابقة العينة تلقائياً (Auto-Match)</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Spectrometer Match Results Panel -->
+            <div id="match-results-container" class="hidden space-y-6">
+                <!-- Top Best Match Detailed Tolerance Breakdown -->
+                <div id="best-match-card" class="bg-white dark:bg-lab-800 rounded-2xl shadow-md border-2 border-sky-500/50 p-5 print-card">
+                    <!-- Populated dynamically -->
+                </div>
+
+                <!-- Alternative & Runner-up Grades -->
+                <div class="bg-white dark:bg-lab-800 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 p-5 print-card">
+                    <h3 class="text-base font-bold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
+                        <i class="fa-solid fa-ranking-star text-amber-500"></i>
+                        <span>أقرب السبائك البديلة والمطابقة في المواصفات العالمية</span>
+                    </h3>
+                    <div id="runner-up-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                        <!-- Populated dynamically -->
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- SECTION 2: COMPREHENSIVE KEY TO STEEL DATABASE & CROSS-REFERENCE      -->
+        <!-- ===================================================================== -->
+        <section id="view-database" class="hidden space-y-6">
+            
+            <!-- Search & Filter Control Panel -->
+            <div class="bg-white dark:bg-lab-800 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 p-5 no-print">
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+                    <!-- Instant Global Search -->
+                    <div class="md:col-span-6 relative">
+                        <label class="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1">بحث شامل (رقم DIN، الرمز، AISI، GOST، JIS، أو التطبيق)</label>
+                        <div class="relative">
+                            <input type="text" id="db-search-input" oninput="renderDatabaseTable()" placeholder="مثال: 1.4301 أو 304 أو St37 أو 42CrMo4 أو 12Х18Н10Т أو 6061..." class="w-full pl-10 pr-4 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                            <i class="fa-solid fa-search absolute left-3.5 top-3.5 text-slate-400"></i>
+                        </div>
+                    </div>
+
+                    <!-- Matrix Filter -->
+                    <div class="md:col-span-3">
+                        <label class="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1">المعدن الأساسي (Matrix)</label>
+                        <select id="filter-matrix" onchange="renderDatabaseTable()" class="w-full px-3 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                            <option value="ALL">جميع المعادن (الكل)</option>
+                            <option value="Fe">حديد وفولاذ (Fe)</option>
+                            <option value="Al">سبائك الألومنيوم (Al)</option>
+                            <option value="Cu">سبائك النحاس (Cu)</option>
+                        </select>
+                    </div>
+
+                    <!-- Category Filter -->
+                    <div class="md:col-span-3">
+                        <label class="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1">التصنيف المعدني</label>
+                        <select id="filter-category" onchange="renderDatabaseTable()" class="w-full px-3 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                            <option value="ALL">جميع التصنيفات</option>
+                            <option value="فولاذ كربوني وإنشائي">فولاذ كربوني وإنشائي (Carbon Steel)</option>
+                            <option value="فولاذ سبائكي">فولاذ سبائكي (Alloy Steel)</option>
+                            <option value="فولاذ مقاوم للصدأ">فولاذ مقاوم للصدأ (Stainless Steel)</option>
+                            <option value="فولاذ عدد وقوالب">فولاذ عدد وقوالب (Tool Steel)</option>
+                            <option value="سبائك غير حديدية">سبائك غير حديدية (Non-Ferrous)</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cross-Reference Table -->
+            <div class="bg-white dark:bg-lab-800 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 overflow-hidden print-card">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-right border-collapse">
+                        <thead>
+                            <tr class="bg-slate-100 dark:bg-slate-900/80 border-b border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-600 dark:text-slate-300 uppercase">
+                                <th class="py-3.5 px-4">الرقم القياسي<br><span class="font-mono text-[11px] text-sky-600 dark:text-sky-400">DIN / EN W-Nr</span></th>
+                                <th class="py-3.5 px-4">الرمز الأوروبي<br><span class="font-mono text-[11px] text-slate-400">DIN / EN Symbol</span></th>
+                                <th class="py-3.5 px-4">المكافئ الأمريكي<br><span class="font-mono text-[11px] text-slate-400">AISI / SAE / ASTM</span></th>
+                                <th class="py-3.5 px-4">الروسي / الياباني<br><span class="font-mono text-[11px] text-slate-400">GOST / JIS</span></th>
+                                <th class="py-3.5 px-4">التصنيف</th>
+                                <th class="py-3.5 px-4">أهم العناصر الكيميائية (%)</th>
+                                <th class="py-3.5 px-4 text-center no-print">إجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="database-table-body" class="divide-y divide-slate-200 dark:divide-slate-700 text-sm">
+                            <!-- Rows rendered via JS -->
+                        </tbody>
+                    </table>
+                </div>
+                <div id="empty-db-state" class="hidden py-12 text-center">
+                    <i class="fa-solid fa-folder-open text-4xl text-slate-300 dark:text-slate-600 mb-3"></i>
+                    <p class="text-slate-500 dark:text-slate-400 font-semibold">لا توجد سبائك تطابق معايير البحث الحالية.</p>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 1: ALLOY TECHNICAL DATASHEET MODAL                              -->
+    <!-- ===================================================================== -->
+    <div id="alloy-detail-modal" class="fixed inset-0 z-50 hidden bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white dark:bg-lab-800 rounded-2xl max-w-4xl w-full shadow-2xl border border-slate-200 dark:border-slate-700 overflow-hidden my-8">
+            <div id="alloy-detail-content">
+                <!-- Populated dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 2: ADD / EDIT CUSTOM ALLOY MODAL                                -->
+    <!-- ===================================================================== -->
+    <div id="add-alloy-modal" class="fixed inset-0 z-50 hidden bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white dark:bg-lab-800 rounded-2xl max-w-4xl w-full shadow-2xl border border-slate-200 dark:border-slate-700 overflow-hidden my-8">
+            <div class="bg-slate-900 text-white px-6 py-4 flex items-center justify-between">
+                <h3 class="text-lg font-bold flex items-center gap-2">
+                    <i class="fa-solid fa-flask text-emerald-400"></i>
+                    <span>إضافة سبيكة جديدة إلى قاعدة بيانات المختبر</span>
+                </h3>
+                <button onclick="closeAddAlloyModal()" class="text-slate-400 hover:text-white text-xl">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            
+            <form id="add-alloy-form" onsubmit="saveCustomAlloy(event)" class="p-6 space-y-5 max-h-[80vh] overflow-y-auto">
+                <!-- Basic Standards Info -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold mb-1">المعدن الأساسي (Matrix) *</label>
+                        <select id="new-matrix" required class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 text-sm font-mono">
+                            <option value="Fe">Fe (حديد / فولاذ)</option>
+                            <option value="Al">Al (ألومنيوم)</option>
+                            <option value="Cu">Cu (نحاس)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold mb-1">التصنيف المعدني *</label>
+                        <select id="new-category" required class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 text-sm">
+                            <option value="فولاذ كربوني وإنشائي">فولاذ كربوني وإنشائي</option>
+                            <option value="فولاذ سبائكي">فولاذ سبائكي</option>
+                            <option value="فولاذ مقاوم للصدأ">فولاذ مقاوم للصدأ</option>
+                            <option value="فولاذ عدد وقوالب">فولاذ عدد وقوالب</option>
+                            <option value="سبائك غير حديدية">سبائك غير حديدية</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold mb-1">رقم المادة <span class="ltr-code">DIN W-Nr</span> *</label>
+                        <input type="text" id="new-din-nr" required placeholder="مثال: 1.7225" class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 text-sm font-mono">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold mb-1">الرمز الأوروبي <span class="ltr-code">DIN/EN</span> *</label>
+                        <input type="text" id="new-din-sym" required placeholder="42CrMo4" class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 text-sm font-mono">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold mb-1">المعيار الأمريكي <span class="ltr-code">AISI/ASTM</span></label>
+                        <input type="text" id="new-aisi" placeholder="4140" class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 text-sm font-mono">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold mb-1">المعيار الروسي <span class="ltr-code">GOST</span></label>
+                        <input type="text" id="new-gost" placeholder="38ХМ" class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 text-sm font-mono">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold mb-1">المعيار الياباني <span class="ltr-code">JIS</span></label>
+                        <input type="text" id="new-jis" placeholder="SCM440" class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 text-sm font-mono">
+                    </div>
+                </div>
+
+                <!-- Chemical Composition Min/Max Inputs -->
+                <div>
+                    <h4 class="text-sm font-bold text-sky-600 dark:text-sky-400 mb-2 border-b border-slate-200 dark:border-slate-700 pb-1">الحدود الكيميائية المسموحة (Min - Max wt%)</h4>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-3" id="custom-elements-grid">
+                        <!-- Populated dynamically -->
+                    </div>
+                </div>
+
+                <!-- Mechanical Properties & Applications -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold mb-1">مقاومة الشد <span class="ltr-code">Rm (MPa)</span></label>
+                        <input type="text" id="new-rm" placeholder="900 - 1100" class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 text-sm font-mono">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold mb-1">إجهاد الخضوع <span class="ltr-code">Re (MPa)</span></label>
+                        <input type="text" id="new-re" placeholder="650 min" class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 text-sm font-mono">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold mb-1">الصلادة <span class="ltr-code">Hardness (HB/HRC)</span></label>
+                        <input type="text" id="new-hardness" placeholder="280 - 320 HB" class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 text-sm font-mono">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold mb-1">الاستخدامات الصناعية والملاحظات المخبرية</label>
+                    <input type="text" id="new-apps" placeholder="مثال: الأعمدة المرفقية، التروس عالية الإجهاد، البراغي عالية المقاومة..." class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 text-sm">
+                </div>
+
+                <div class="flex justify-end gap-3 pt-4 border-t border-slate-200 dark:border-slate-700">
+                    <button type="button" onclick="closeAddAlloyModal()" class="px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-600 text-sm font-semibold hover:bg-slate-100 dark:hover:bg-slate-700">إلغاء</button>
+                    <button type="submit" class="px-6 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold shadow">حفظ السبيكة في قاعدة البيانات</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-white dark:bg-lab-800 border-t border-slate-200 dark:border-slate-700 py-4 mt-12 no-print">
+        <div class="max-w-7xl mx-auto px-4 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+            <div>مفتاح المعادن الذكي — أداة مساعدة لمختبرات التحليل الطيفي <span class="font-mono font-bold text-slate-700 dark:text-slate-300">SPECTROLAB OES</span></div>
+            <div class="flex flex-wrap items-center gap-3">
+                <span>البيانات الكيميائية مرجعية لأغراض المطابقة المخبرية السريعة (DIN / EN / AISI / GOST / JIS)</span>
+                <span class="font-mono font-semibold text-sky-600 dark:text-sky-400 ltr-code">Developed by Marwan Motlak</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- JAVASCRIPT APPLICATION LOGIC & METALLURGICAL DATABASE                 -->
+    <!-- ===================================================================== -->
+    <script>
+        // 1. Core Chemical Elements Supported in SPECTROLAB Channels
+        const ELEMENTS = [
+            { symbol: 'C', name: 'كربون', step: '0.001' },
+            { symbol: 'Si', name: 'سيليكون', step: '0.01' },
+            { symbol: 'Mn', name: 'منغنيز', step: '0.01' },
+            { symbol: 'P', name: 'فوسفور', step: '0.001' },
+            { symbol: 'S', name: 'كبريت', step: '0.001' },
+            { symbol: 'Cr', name: 'كروم', step: '0.01' },
+            { symbol: 'Ni', name: 'نيكل', step: '0.01' },
+            { symbol: 'Mo', name: 'موليبدنوم', step: '0.01' },
+            { symbol: 'Cu', name: 'نحاس', step: '0.01' },
+            { symbol: 'Al', name: 'ألومنيوم', step: '0.01' },
+            { symbol: 'V', name: 'فاناديوم', step: '0.01' },
+            { symbol: 'Ti', name: 'تيتانيوم', step: '0.01' },
+            { symbol: 'Mg', name: 'مغنيسيوم', step: '0.01' },
+            { symbol: 'Zn', name: 'زنك', step: '0.01' }
+        ];
+
+        // 2. Comprehensive Pre-Loaded Metallurgical Database (19 Essential Grades)
+        const DEFAULT_ALLOYS = [
+            // --- Carbon & Structural Steels ---
+            {
+                id: '1.0037',
+                matrix: 'Fe',
+                category: 'فولاذ كربوني وإنشائي',
+                dinNr: '1.0037',
+                dinSym: 'S235JR (St 37-2)',
+                aisi: 'A283 Gr.C / 1015',
+                gost: 'Ст3сп',
+                jis: 'SS330',
+                chem: {
+                    C: [0, 0.17], Si: [0, 0.35], Mn: [0, 1.40], P: [0, 0.040], S: [0, 0.040], Cu: [0, 0.55]
+                },
+                mech: { rm: '360 - 510 MPa', re: '235 MPa min', hardness: '110 - 150 HB' },
+                apps: 'الهياكل المعدنية العامة، الجسور، الخزانات، الأنابيب الملحومة، والأجزاء غير المعرضة لإجهادات عالية.'
+            },
+            {
+                id: '1.0045',
+                matrix: 'Fe',
+                category: 'فولاذ كربوني وإنشائي',
+                dinNr: '1.0045',
+                dinSym: 'S355JR (St 52-3)',
+                aisi: 'A572 Gr.50',
+                gost: '17Г1С / Ст5сп',
+                jis: 'SM490A',
+                chem: {
+                    C: [0, 0.24], Si: [0, 0.55], Mn: [0, 1.60], P: [0, 0.035], S: [0, 0.035], Cu: [0, 0.55]
+                },
+                mech: { rm: '470 - 630 MPa', re: '355 MPa min', hardness: '140 - 185 HB' },
+                apps: 'الإنشاءات الهندسية الثقيلة، الرافعات، هياكل الشاحنات، الأبراج المعدنية، والمعدات الإنشائية.'
+            },
+            {
+                id: '1.0402',
+                matrix: 'Fe',
+                category: 'فولاذ كربوني وإنشائي',
+                dinNr: '1.0402',
+                dinSym: 'C22',
+                aisi: '1020',
+                gost: '20',
+                jis: 'S20C',
+                chem: {
+                    C: [0.17, 0.24], Si: [0, 0.40], Mn: [0.40, 0.70], P: [0, 0.045], S: [0, 0.045], Cr: [0, 0.40], Ni: [0, 0.40], Mo: [0, 0.10]
+                },
+                mech: { rm: '410 - 540 MPa', re: '240 MPa min', hardness: '120 - 160 HB' },
+                apps: 'الأعمدة الخفيفة، المسامير، جلب التوجيه، والأجزاء القابلة للكربنة السطحية.'
+            },
+            {
+                id: '1.0503',
+                matrix: 'Fe',
+                category: 'فولاذ كربوني وإنشائي',
+                dinNr: '1.0503',
+                dinSym: 'C45',
+                aisi: '1045',
+                gost: '45',
+                jis: 'S45C',
+                chem: {
+                    C: [0.42, 0.50], Si: [0, 0.40], Mn: [0.50, 0.80], P: [0, 0.045], S: [0, 0.045], Cr: [0, 0.40], Ni: [0, 0.40], Mo: [0, 0.10]
+                },
+                mech: { rm: '580 - 750 MPa', re: '340 MPa min', hardness: '170 - 220 HB' },
+                apps: 'أعمدة نقل الحركة، التروس المتوسطة، المحاور، البراغي، والقوالب البسيطة القابلة للتقسية السطحية.'
+            },
+            {
+                id: 'ASTM-A36',
+                matrix: 'Fe',
+                category: 'فولاذ كربوني وإنشائي',
+                dinNr: '1.0038 (قريب)',
+                dinSym: 'S235JRG2',
+                aisi: 'ASTM A36',
+                gost: 'Ст3сп5',
+                jis: 'SS400',
+                chem: {
+                    C: [0, 0.26], Si: [0, 0.40], Mn: [0.60, 0.90], P: [0, 0.040], S: [0, 0.050], Cu: [0.20, 0.40]
+                },
+                mech: { rm: '400 - 550 MPa', re: '250 MPa min', hardness: '119 - 159 HB' },
+                apps: 'الألواح الإنشائية الأمريكية، الزوايا، الجسور، والمباني الصناعية.'
+            },
+
+            // --- Alloy & Spring Steels ---
+            {
+                id: '1.7225',
+                matrix: 'Fe',
+                category: 'فولاذ سبائكي',
+                dinNr: '1.7225',
+                dinSym: '42CrMo4',
+                aisi: '4140',
+                gost: '38ХМ / 40ХФА',
+                jis: 'SCM440',
+                chem: {
+                    C: [0.38, 0.45], Si: [0, 0.40], Mn: [0.60, 0.90], P: [0, 0.025], S: [0, 0.035], Cr: [0.90, 1.20], Mo: [0.15, 0.30]
+                },
+                mech: { rm: '900 - 1100 MPa', re: '650 MPa min', hardness: '270 - 330 HB' },
+                apps: 'أعمدة الكرنك، التروس عالية التحمل، محاور السيارات، البراغي عالية المقاومة (Grade 10.9/12.9).'
+            },
+            {
+                id: '1.7131',
+                matrix: 'Fe',
+                category: 'فولاذ سبائكي',
+                dinNr: '1.7131',
+                dinSym: '16MnCr5',
+                aisi: '5115',
+                gost: '18ХГ',
+                jis: 'SCR415',
+                chem: {
+                    C: [0.14, 0.19], Si: [0, 0.40], Mn: [1.00, 1.30], P: [0, 0.025], S: [0, 0.035], Cr: [0.80, 1.10]
+                },
+                mech: { rm: '800 - 1100 MPa', re: '550 MPa min', hardness: '58 - 62 HRC (مكربن)' },
+                apps: 'فولاذ كربنة (Case Hardening) لصناعة التروس، المسننات، أعمدة الكامات، والمفاصل الميكانيكية.'
+            },
+            {
+                id: '1.8159',
+                matrix: 'Fe',
+                category: 'فولاذ سبائكي',
+                dinNr: '1.8159',
+                dinSym: '51CrV4',
+                aisi: '6150',
+                gost: '50ХГФА',
+                jis: 'SUP10',
+                chem: {
+                    C: [0.47, 0.55], Si: [0, 0.40], Mn: [0.70, 1.10], P: [0, 0.025], S: [0, 0.025], Cr: [0.90, 1.20], V: [0.10, 0.25]
+                },
+                mech: { rm: '1350 - 1650 MPa', re: '1150 MPa min', hardness: '42 - 50 HRC' },
+                apps: 'النوابض الورقية والحلزونية عالية الإجهاد، قضبان الالتواء، ومفاتيح الربط الصناعية.'
+            },
+            {
+                id: '1.6582',
+                matrix: 'Fe',
+                category: 'فولاذ سبائكي',
+                dinNr: '1.6582',
+                dinSym: '34CrNiMo6',
+                aisi: '4340',
+                gost: '38Х2Н2МА',
+                jis: 'SNCM439',
+                chem: {
+                    C: [0.30, 0.38], Si: [0, 0.40], Mn: [0.50, 0.80], P: [0, 0.025], S: [0, 0.035], Cr: [1.30, 1.70], Ni: [1.30, 1.70], Mo: [0.15, 0.30]
+                },
+                mech: { rm: '1000 - 1200 MPa', re: '800 MPa min', hardness: '300 - 360 HB' },
+                apps: 'الأعمدة الضخمة للتوربينات، مكونات الطيران، التروس الثقيلة المعرضة للصدمات.'
+            },
+
+            // --- Tool & Bearing Steels ---
+            {
+                id: '1.2379',
+                matrix: 'Fe',
+                category: 'فولاذ عدد وقوالب',
+                dinNr: '1.2379',
+                dinSym: 'X153CrMoV12',
+                aisi: 'D2',
+                gost: 'Х12МФ',
+                jis: 'SKD11',
+                chem: {
+                    C: [1.45, 1.60], Si: [0.10, 0.60], Mn: [0.20, 0.60], P: [0, 0.030], S: [0, 0.030], Cr: [11.00, 13.00], Mo: [0.70, 1.00], V: [0.70, 1.00]
+                },
+                mech: { rm: '1900 - 2200 MPa', re: '1650 MPa', hardness: '58 - 62 HRC' },
+                apps: 'قوالب القص والتشكيل على البارد، سكاكين التقطيع الصناعية، وأدوات السحب عالية المقاومة للتآكل.'
+            },
+            {
+                id: '1.2344',
+                matrix: 'Fe',
+                category: 'فولاذ عدد وقوالب',
+                dinNr: '1.2344',
+                dinSym: 'X40CrMoV5-1',
+                aisi: 'H13',
+                gost: '4Х5МФ1С',
+                jis: 'SKD61',
+                chem: {
+                    C: [0.35, 0.42], Si: [0.80, 1.20], Mn: [0.25, 0.50], P: [0, 0.030], S: [0, 0.020], Cr: [4.80, 5.50], Mo: [1.20, 1.50], V: [0.85, 1.15]
+                },
+                mech: { rm: '1500 - 1800 MPa', re: '1300 MPa', hardness: '48 - 52 HRC' },
+                apps: 'قوالب السباكة بالضغط (Die Casting) للألومنيوم والزنك، وقوالب البثق والتشكيل على الساخن.'
+            },
+            {
+                id: '1.3505',
+                matrix: 'Fe',
+                category: 'فولاذ عدد وقوالب',
+                dinNr: '1.3505',
+                dinSym: '100Cr6',
+                aisi: '52100',
+                gost: 'ШХ15',
+                jis: 'SUJ2',
+                chem: {
+                    C: [0.93, 1.05], Si: [0.15, 0.35], Mn: [0.25, 0.45], P: [0, 0.025], S: [0, 0.015], Cr: [1.35, 1.60], Mo: [0, 0.10]
+                },
+                mech: { rm: '2000 MPa', re: '1700 MPa', hardness: '60 - 64 HRC' },
+                apps: 'كرات وحلقات المدحرجات (Rulman / Bearings)، أسطوانات الدرفلة، ومقاييس الفحص الدقيقة.'
+            },
+
+            // --- Stainless Steels ---
+            {
+                id: '1.4301',
+                matrix: 'Fe',
+                category: 'فولاذ مقاوم للصدأ',
+                dinNr: '1.4301',
+                dinSym: 'X5CrNi18-10',
+                aisi: '304',
+                gost: '08Х18Н10',
+                jis: 'SUS304',
+                chem: {
+                    C: [0, 0.07], Si: [0, 1.00], Mn: [0, 2.00], P: [0, 0.045], S: [0, 0.030], Cr: [17.50, 19.50], Ni: [8.00, 10.50]
+                },
+                mech: { rm: '500 - 700 MPa', re: '190 MPa min', hardness: '150 - 190 HB' },
+                apps: 'الصناعات الغذائية، خزانات الألبان والمشروبات، المعدات الطبية، والتطبيقات المعمارية.'
+            },
+            {
+                id: '1.4404',
+                matrix: 'Fe',
+                category: 'فولاذ مقاوم للصدأ',
+                dinNr: '1.4404',
+                dinSym: 'X2CrNiMo17-12-2',
+                aisi: '316L',
+                gost: '03Х17Н14М3',
+                jis: 'SUS316L',
+                chem: {
+                    C: [0, 0.03], Si: [0, 1.00], Mn: [0, 2.00], P: [0, 0.045], S: [0, 0.030], Cr: [16.50, 18.50], Ni: [10.00, 13.00], Mo: [2.00, 2.50]
+                },
+                mech: { rm: '500 - 700 MPa', re: '200 MPa min', hardness: '150 - 190 HB' },
+                apps: 'البيئات البحرية والكلوريدات، الصناعات الدوائية والكيميائية، والمبادلات الحرارية.'
+            },
+            {
+                id: '1.4016',
+                matrix: 'Fe',
+                category: 'فولاذ مقاوم للصدأ',
+                dinNr: '1.4016',
+                dinSym: 'X6Cr17',
+                aisi: '430',
+                gost: '12Х17',
+                jis: 'SUS430',
+                chem: {
+                    C: [0, 0.08], Si: [0, 1.00], Mn: [0, 1.00], P: [0, 0.040], S: [0, 0.030], Cr: [16.00, 18.00]
+                },
+                mech: { rm: '450 - 600 MPa', re: '260 MPa min', hardness: '140 - 180 HB' },
+                apps: 'ستانلس مغناطيسي (Ferritic) للأجهزة المنزلية، أحواض الغسيل، والديكورات الداخلية.'
+            },
+            {
+                id: '1.4021',
+                matrix: 'Fe',
+                category: 'فولاذ مقاوم للصدأ',
+                dinNr: '1.4021',
+                dinSym: 'X20Cr13',
+                aisi: '420',
+                gost: '20Х13',
+                jis: 'SUS420J1',
+                chem: {
+                    C: [0.16, 0.25], Si: [0, 1.00], Mn: [0, 1.50], P: [0, 0.040], S: [0, 0.030], Cr: [12.00, 14.00]
+                },
+                mech: { rm: '700 - 950 MPa', re: '500 MPa min', hardness: '45 - 50 HRC (مقسى)' },
+                apps: 'السكاكين، الأدوات الجراحية، ريش التوربينات البخارية، وأعمدة المضخات.'
+            },
+
+            // --- Non-Ferrous: Aluminum Alloys ---
+            {
+                id: 'AL-6061',
+                matrix: 'Al',
+                category: 'سبائك غير حديدية',
+                dinNr: '3.3211',
+                dinSym: 'EN AW-6061 (AlMg1SiCu)',
+                aisi: 'AA 6061',
+                gost: 'АД33',
+                jis: 'A6061',
+                chem: {
+                    Si: [0.40, 0.80], Cu: [0.15, 0.40], Mn: [0, 0.15], Mg: [0.80, 1.20], Cr: [0.04, 0.35], Zn: [0, 0.25], Ti: [0, 0.15]
+                },
+                mech: { rm: '290 - 310 MPa (T6)', re: '240 - 275 MPa', hardness: '95 HB' },
+                apps: 'الهياكل الهندسية للألومنيوم، قطع التشغيل CNC، القوارب، وهياكل المركبات.'
+            },
+            {
+                id: 'AL-7075',
+                matrix: 'Al',
+                category: 'سبائك غير حديدية',
+                dinNr: '3.4365',
+                dinSym: 'EN AW-7075 (AlZn5.5MgCu)',
+                aisi: 'AA 7075',
+                gost: 'В95',
+                jis: 'A7075',
+                chem: {
+                    Si: [0, 0.40], Cu: [1.20, 2.00], Mn: [0, 0.30], Mg: [2.10, 2.90], Cr: [0.18, 0.28], Zn: [5.10, 6.10], Ti: [0, 0.20]
+                },
+                mech: { rm: '540 - 570 MPa (T6)', re: '460 - 500 MPa', hardness: '150 HB' },
+                apps: 'صناعة الطيران والفضاء، القوالب عالية المقاومة، والمكونات الميكانيكية فائقة القوة.'
+            },
+
+            // --- Non-Ferrous: Copper / Brass Alloys ---
+            {
+                id: 'CW614N',
+                matrix: 'Cu',
+                category: 'سبائك غير حديدية',
+                dinNr: '2.0401',
+                dinSym: 'CuZn39Pb3 (CW614N)',
+                aisi: 'C38500',
+                gost: 'ЛС59-1',
+                jis: 'C3604',
+                chem: {
+                    Zn: [37.00, 40.00], Ni: [0, 0.30], Al: [0, 0.05]
+                },
+                mech: { rm: '380 - 460 MPa', re: '160 - 250 MPa', hardness: '100 - 130 HB' },
+                apps: 'نحاس أصفر سهل الخراطة (Free-Cutting Brass) للصمامات، التوصيلات الصحية، والقطع المخروطة آلياً.'
+            }
+        ];
+
+        // 3. Application State
+        let alloysDB = [];
+        let currentTab = 'spectrolab';
+
+        // 4. Initialization
+        window.onload = function () {
+            initTheme();
+            loadDatabase();
+            renderSpectrometerChannels();
+            renderCustomFormElements();
+            populateTargetGradeDropdown();
+            renderDatabaseTable();
+            updateBalanceElement();
+            
+            // Set print timestamp
+            const now = new Date();
+            document.getElementById('print-timestamp').textContent = `Report Date: ${now.toLocaleDateString('en-GB')} ${now.toLocaleTimeString('en-GB')}`;
+        };
+
+        // Load from localStorage or fallback to defaults
+        function loadDatabase() {
+            const saved = localStorage.getItem('spectrolab_alloys_db_v1');
+            if (saved) {
+                try {
+                    alloysDB = JSON.parse(saved);
+                } catch (e) {
+                    alloysDB = [...DEFAULT_ALLOYS];
+                }
+            } else {
+                alloysDB = [...DEFAULT_ALLOYS];
+                saveDatabaseToStorage();
+            }
+            updateDbBadge();
+        }
+
+        function saveDatabaseToStorage() {
+            localStorage.setItem('spectrolab_alloys_db_v1', JSON.stringify(alloysDB));
+            updateDbBadge();
+            populateTargetGradeDropdown();
+        }
+
+        function updateDbBadge() {
+            document.getElementById('db-count-badge').textContent = alloysDB.length;
+        }
+
+        // Theme Management
+        function initTheme() {
+            if (localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                document.documentElement.classList.add('dark');
+                document.getElementById('theme-icon').classList.replace('fa-moon', 'fa-sun');
+            }
+        }
+
+        function toggleDarkMode() {
+            const html = document.documentElement;
+            const icon = document.getElementById('theme-icon');
+            if (html.classList.contains('dark')) {
+                html.classList.remove('dark');
+                localStorage.setItem('theme', 'light');
+                icon.classList.replace('fa-sun', 'fa-moon');
+            } else {
+                html.classList.add('dark');
+                localStorage.setItem('theme', 'dark');
+                icon.classList.replace('fa-moon', 'fa-sun');
+            }
+        }
+
+        // Tab Navigation
+        function switchTab(tabName) {
+            currentTab = tabName;
+            document.getElementById('view-spectrolab').classList.toggle('hidden', tabName !== 'spectrolab');
+            document.getElementById('view-database').classList.toggle('hidden', tabName !== 'database');
+
+            const tabSpec = document.getElementById('tab-spectrolab');
+            const tabDb = document.getElementById('tab-database');
+
+            if (tabName === 'spectrolab') {
+                tabSpec.className = 'tab-btn px-4 py-2.5 text-sm font-bold border-b-2 border-sky-400 text-sky-400 flex items-center gap-2 whitespace-nowrap transition';
+                tabDb.className = 'tab-btn px-4 py-2.5 text-sm font-semibold border-b-2 border-transparent text-slate-300 hover:text-white flex items-center gap-2 whitespace-nowrap transition';
+            } else {
+                tabDb.className = 'tab-btn px-4 py-2.5 text-sm font-bold border-b-2 border-sky-400 text-sky-400 flex items-center gap-2 whitespace-nowrap transition';
+                tabSpec.className = 'tab-btn px-4 py-2.5 text-sm font-semibold border-b-2 border-transparent text-slate-300 hover:text-white flex items-center gap-2 whitespace-nowrap transition';
+            }
+        }
+
+        // 5. Render SPECTROLAB Input Channels
+        function renderSpectrometerChannels() {
+            const grid = document.getElementById('elements-input-grid');
+            grid.innerHTML = ELEMENTS.map(el => `
+                <div class="bg-slate-50 dark:bg-slate-900/90 p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 focus-within:border-sky-500 focus-within:ring-1 focus-within:ring-sky-500 transition">
+                    <div class="flex justify-between items-center mb-1">
+                        <span class="font-mono font-bold text-sm text-slate-800 dark:text-slate-100">${el.symbol}</span>
+                        <span class="text-[11px] text-slate-400">${el.name}</span>
+                    </div>
+                    <div class="relative">
+                        <input type="number" id="oes-el-${el.symbol}" step="${el.step}" min="0" max="100" placeholder="0.000" oninput="calculateBalance()" class="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg px-2.5 py-1.5 text-left font-mono text-sm font-semibold text-sky-700 dark:text-sky-300 focus:outline-none">
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function updateBalanceElement() {
+            const matrix = document.getElementById('oes-matrix').value;
+            document.getElementById('balance-symbol').textContent = matrix;
+            populateTargetGradeDropdown();
+            calculateBalance();
+        }
+
+        function calculateBalance() {
+            const matrix = document.getElementById('oes-matrix').value;
+            let sum = 0;
+            ELEMENTS.forEach(el => {
+                if (el.symbol !== matrix) {
+                    const val = parseFloat(document.getElementById(`oes-el-${el.symbol}`).value);
+                    if (!isNaN(val) && val > 0) sum += val;
+                }
+            });
+            const balance = Math.max(0, 100 - sum);
+            document.getElementById('balance-value').textContent = `${balance.toFixed(3)} %`;
+        }
+
+        function populateTargetGradeDropdown() {
+            const matrix = document.getElementById('oes-matrix').value;
+            const select = document.getElementById('target-grade-select');
+            const filtered = alloysDB.filter(a => a.matrix === matrix);
+            
+            select.innerHTML = `<option value="">-- بحث تلقائي شامل في سبائك (${matrix}) --</option>` +
+                filtered.map(a => `<option value="${a.id}">${a.dinNr} | ${a.dinSym} ${a.aisi ? '(AISI ' + a.aisi + ')' : ''}</option>`).join('');
+        }
+
+        // Quick Presets for Lab Demonstration
+        function loadPreset(type) {
+            clearSpectrometerInputs(false);
+            if (type === '1045') {
+                document.getElementById('oes-matrix').value = 'Fe';
+                document.getElementById('sample-id').value = 'SP-2026-C45';
+                setElVal('C', 0.455);
+                setElVal('Si', 0.24);
+                setElVal('Mn', 0.68);
+                setElVal('P', 0.018);
+                setElVal('S', 0.022);
+                setElVal('Cr', 0.12);
+                setElVal('Ni', 0.09);
+            } else if (type === '304') {
+                document.getElementById('oes-matrix').value = 'Fe';
+                document.getElementById('sample-id').value = 'SP-2026-SS304';
+                setElVal('C', 0.042);
+                setElVal('Si', 0.48);
+                setElVal('Mn', 1.35);
+                setElVal('P', 0.028);
+                setElVal('S', 0.012);
+                setElVal('Cr', 18.45);
+                setElVal('Ni', 8.65);
+            } else if (type === '4140') {
+                document.getElementById('oes-matrix').value = 'Fe';
+                document.getElementById('sample-id').value = 'SP-2026-4140';
+                setElVal('C', 0.41);
+                setElVal('Si', 0.26);
+                setElVal('Mn', 0.78);
+                setElVal('P', 0.015);
+                setElVal('S', 0.014);
+                setElVal('Cr', 1.05);
+                setElVal('Mo', 0.22);
+            } else if (type === '6061') {
+                document.getElementById('oes-matrix').value = 'Al';
+                document.getElementById('sample-id').value = 'SP-2026-AL61';
+                setElVal('Si', 0.62);
+                setElVal('Cu', 0.28);
+                setElVal('Mn', 0.08);
+                setElVal('Mg', 0.98);
+                setElVal('Cr', 0.19);
+                setElVal('Zn', 0.05);
+            }
+            updateBalanceElement();
+            runSpectrometerMatch();
+            showToast('تم تحميل قراءة العينة وتشغيل المطابقة الآلية', 'info');
+        }
+
+        function setElVal(sym, val) {
+            const input = document.getElementById(`oes-el-${sym}`);
+            if (input) input.value = val;
+        }
+
+        function clearSpectrometerInputs(hideResults = true) {
+            ELEMENTS.forEach(el => {
+                document.getElementById(`oes-el-${el.symbol}`).value = '';
+            });
+            document.getElementById('sample-id').value = '';
+            document.getElementById('target-grade-select').value = '';
+            calculateBalance();
+            if (hideResults) {
+                document.getElementById('match-results-container').classList.add('hidden');
+            }
+        }
+
+        // 6. Core Metallurgical Matching Algorithm
+        function runSpectrometerMatch() {
+            const matrix = document.getElementById('oes-matrix').value;
+            const targetId = document.getElementById('target-grade-select').value;
+            
+            // Collect entered readings
+            const readings = {};
+            let hasInput = false;
+            ELEMENTS.forEach(el => {
+                if (el.symbol !== matrix) {
+                    const raw = document.getElementById(`oes-el-${el.symbol}`).value;
+                    if (raw !== '' && !isNaN(parseFloat(raw))) {
+                        readings[el.symbol] = parseFloat(raw);
+                        hasInput = true;
+                    }
+                }
+            });
+
+            if (!hasInput) {
+                showToast('يرجى إدخال قيمة عنصر واحد على الأقل من قراءات جهاز SPECTROLAB', 'warning');
+                return;
+            }
+
+            // Filter candidate alloys by selected matrix
+            const candidates = alloysDB.filter(a => a.matrix === matrix);
+            if (candidates.length === 0) {
+                showToast('لا توجد سبائك مسجلة لهذا المعدن الأساسي', 'error');
+                return;
+            }
+
+            // Score each candidate alloy
+            const scoredResults = candidates.map(alloy => {
+                return evaluateAlloyMatch(alloy, readings);
+            });
+
+            // Sort by match score descending
+            scoredResults.sort((a, b) => b.score - a.score);
+
+            // Determine primary display alloy (either user-selected target or #1 top match)
+            let primaryResult = scoredResults[0];
+            if (targetId) {
+                const found = scoredResults.find(r => r.alloy.id === targetId);
+                if (found) primaryResult = found;
+            }
+
+            renderMatchResults(primaryResult, scoredResults.filter(r => r.alloy.id !== primaryResult.alloy.id).slice(0, 6));
+        }
+
+        function evaluateAlloyMatch(alloy, readings) {
+            let totalWeight = 0;
+            let earnedWeight = 0;
+            const elementAnalysis = [];
+
+            // Major alloying elements carry higher identification weight
+            const majorElements = ['C', 'Cr', 'Ni', 'Mo', 'Mn', 'Si', 'Mg', 'Zn', 'Cu'];
+
+            // Check every element defined in the alloy standard OR entered by user
+            const allCheckedSymbols = new Set([...Object.keys(alloy.chem), ...Object.keys(readings)]);
+
+            allCheckedSymbols.forEach(sym => {
+                const range = alloy.chem[sym]; // [min, max] or undefined
+                const measured = readings[sym]; // number or undefined
+                const weight = majorElements.includes(sym) ? 2.5 : 1.0;
+
+                if (range !== undefined) {
+                    const [min, max] = range;
+                    totalWeight += weight;
+
+                    if (measured === undefined) {
+                        // Element expected by standard, not entered by user
+                        if (min === 0) {
+                            // Residual/Max-only element not entered -> assumed within spec
+                            earnedWeight += weight * 0.95;
+                            elementAnalysis.push({ sym, measured: null, min, max, status: 'OK_UNMEASURED' });
+                        } else {
+                            // Required minimum element missing in input
+                            earnedWeight += weight * 0.2;
+                            elementAnalysis.push({ sym, measured: null, min, max, status: 'MISSING' });
+                        }
+                    } else {
+                        // Both standard range and measured value exist
+                        if (measured >= min && measured <= max) {
+                            earnedWeight += weight;
+                            elementAnalysis.push({ sym, measured, min, max, status: 'PASS' });
+                        } else {
+                            // Calculate relative deviation
+                            const span = Math.max(max - min, 0.05);
+                            const diff = measured < min ? (min - measured) : (measured - max);
+                            const penalty = Math.min(1, diff / (span * 1.5));
+                            earnedWeight += weight * Math.max(0, 1 - penalty);
+                            elementAnalysis.push({
+                                sym,
+                                measured,
+                                min,
+                                max,
+                                status: measured < min ? 'LOW' : 'HIGH',
+                                diff: measured < min ? -(min - measured) : +(measured - max)
+                            });
+                        }
+                    }
+                } else if (measured !== undefined && measured > 0.05) {
+                    // User measured significant amount of an element NOT specified in this grade (e.g., high Cr in plain carbon steel)
+                    totalWeight += weight;
+                    const penalty = Math.min(1, measured / 1.0);
+                    earnedWeight += weight * Math.max(0, 1 - penalty);
+                    elementAnalysis.push({ sym, measured, min: 0, max: 0, status: 'UNEXPECTED', diff: measured });
+                }
+            });
+
+            const score = totalWeight > 0 ? Math.round((earnedWeight / totalWeight) * 100) : 0;
+            const outOfSpecCount = elementAnalysis.filter(e => ['LOW', 'HIGH', 'UNEXPECTED'].includes(e.status)).length;
+
+            return {
+                alloy,
+                score,
+                outOfSpecCount,
+                elementAnalysis
+            };
+        }
+
+        function renderMatchResults(primary, runnerUps) {
+            const container = document.getElementById('match-results-container');
+            container.classList.remove('hidden');
+
+            const { alloy, score, outOfSpecCount, elementAnalysis } = primary;
+            const sampleId = document.getElementById('sample-id').value || 'عينة غير مرقمة';
+
+            // Overall Status Badge
+            let statusBadge = '';
+            if (outOfSpecCount === 0 && score >= 90) {
+                statusBadge = `<span class="px-3 py-1.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700 flex items-center gap-1.5"><i class="fa-solid fa-circle-check"></i> مطابقة للمواصفة (PASS) — نسبة التطابق ${score}%</span>`;
+            } else if (score >= 70) {
+                statusBadge = `<span class="px-3 py-1.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300 border border-amber-300 dark:border-amber-700 flex items-center gap-1.5"><i class="fa-solid fa-triangle-exclamation"></i> مطابقة مع وجود تجاوزات (${outOfSpecCount} عناصر) — ${score}%</span>`;
+            } else {
+                statusBadge = `<span class="px-3 py-1.5 rounded-full text-xs font-bold bg-rose-100 text-rose-800 dark:bg-rose-900/50 dark:text-rose-300 border border-rose-300 dark:border-rose-700 flex items-center gap-1.5"><i class="fa-solid fa-circle-xmark"></i> خارج المواصفة (OUT OF SPEC) — ${score}%</span>`;
+            }
+
+            // Build Element Comparison Table Rows
+            const rowsHtml = elementAnalysis.map(item => {
+                let rowClass = '';
+                let badge = '';
+                let measuredText = item.measured !== null ? `<span class="font-mono font-bold">${item.measured.toFixed(3)}%</span>` : `<span class="text-slate-400 text-xs">غير مقاس</span>`;
+                let rangeText = item.status === 'UNEXPECTED' ? `<span class="font-mono text-xs text-slate-400">غير محدد (0%)</span>` : `<span class="font-mono text-xs">${item.min.toFixed(3)} - ${item.max.toFixed(3)}%</span>`;
+
+                if (item.status === 'PASS') {
+                    rowClass = 'bg-emerald-50/40 dark:bg-emerald-950/20';
+                    badge = `<span class="px-2 py-0.5 rounded text-xs font-bold bg-emerald-100 text-emerald-700 dark:bg-emerald-900/60 dark:text-emerald-300"><i class="fa-solid fa-check"></i> مطابق</span>`;
+                } else if (item.status === 'LOW') {
+                    rowClass = 'bg-rose-50/60 dark:bg-rose-950/30';
+                    badge = `<span class="px-2 py-0.5 rounded text-xs font-bold bg-rose-100 text-rose-700 dark:bg-rose-900/60 dark:text-rose-300 ltr-code"><i class="fa-solid fa-arrow-down"></i> منخفض (${item.diff.toFixed(3)})</span>`;
+                } else if (item.status === 'HIGH' || item.status === 'UNEXPECTED') {
+                    rowClass = 'bg-rose-50/60 dark:bg-rose-950/30';
+                    badge = `<span class="px-2 py-0.5 rounded text-xs font-bold bg-rose-100 text-rose-700 dark:bg-rose-900/60 dark:text-rose-300 ltr-code"><i class="fa-solid fa-arrow-up"></i> مرتفع (+${item.diff.toFixed(3)})</span>`;
+                } else if (item.status === 'MISSING') {
+                    rowClass = 'bg-amber-50/40 dark:bg-amber-950/20';
+                    badge = `<span class="px-2 py-0.5 rounded text-xs font-semibold bg-amber-100 text-amber-700 dark:bg-amber-900/50 dark:text-amber-300">مطلوب بالمواصفة</span>`;
+                } else {
+                    badge = `<span class="px-2 py-0.5 rounded text-xs text-slate-500 bg-slate-100 dark:bg-slate-800">ضمن الحد الأقصى</span>`;
+                }
+
+                return `
+                    <tr class="border-b border-slate-200 dark:border-slate-700 ${rowClass}">
+                        <td class="py-2.5 px-3 font-mono font-bold text-sm text-slate-800 dark:text-slate-100">${item.sym}</td>
+                        <td class="py-2.5 px-3">${measuredText}</td>
+                        <td class="py-2.5 px-3">${rangeText}</td>
+                        <td class="py-2.5 px-3 text-left">${badge}</td>
+                    </tr>
+                `;
+            }).join('');
+
+            document.getElementById('best-match-card').innerHTML = `
+                <div class="flex flex-wrap items-start justify-between gap-4 pb-4 mb-4 border-b border-slate-200 dark:border-slate-700">
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2 mb-1">
+                            <span class="text-xs font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400">نتيجة المطابقة الأساسية — العينة: <span class="font-mono">${sampleId}</span></span>
+                        </div>
+                        <h3 class="text-2xl font-extrabold text-slate-900 dark:text-white flex flex-wrap items-center gap-3">
+                            <span class="ltr-code text-sky-600 dark:text-sky-400">${alloy.dinNr}</span>
+                            <span>|</span>
+                            <span class="ltr-code">${alloy.dinSym}</span>
+                        </h3>
+                        <div class="flex flex-wrap gap-2 mt-2 text-xs">
+                            ${alloy.aisi ? `<span class="px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-700 font-mono font-semibold">AISI/ASTM: <strong>${alloy.aisi}</strong></span>` : ''}
+                            ${alloy.gost ? `<span class="px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-700 font-mono font-semibold">GOST: <strong>${alloy.gost}</strong></span>` : ''}
+                            ${alloy.jis ? `<span class="px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-700 font-mono font-semibold">JIS: <strong>${alloy.jis}</strong></span>` : ''}
+                            <span class="px-2.5 py-1 rounded-md bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 font-semibold">${alloy.category}</span>
+                        </div>
+                    </div>
+                    <div class="flex flex-col items-end gap-2">
+                        ${statusBadge}
+                        <button onclick="openAlloyDetail('${alloy.id}')" class="text-xs text-sky-600 dark:text-sky-400 hover:underline font-semibold no-print">
+                            <i class="fa-solid fa-file-lines"></i> عرض البطاقة الفنية والخواص الميكانيكية الكاملة
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <!-- Elemental Tolerance Comparison Table -->
+                    <div class="lg:col-span-8 overflow-x-auto">
+                        <h4 class="text-xs font-bold text-slate-500 uppercase mb-2">مقارنة قراءة SPECTROLAB مع حدود المواصفة القياسية</h4>
+                        <table class="w-full text-right border border-slate-200 dark:border-slate-700 rounded-lg overflow-hidden">
+                            <thead class="bg-slate-100 dark:bg-slate-900 text-xs font-bold text-slate-600 dark:text-slate-300">
+                                <tr>
+                                    <th class="py-2 px-3">العنصر</th>
+                                    <th class="py-2 px-3">قراءة الجهاز (wt%)</th>
+                                    <th class="py-2 px-3">حدود المواصفة (Min-Max)</th>
+                                    <th class="py-2 px-3 text-left">حالة التجاوز</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${rowsHtml}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Mechanical Properties & Applications Summary -->
+                    <div class="lg:col-span-4 space-y-4">
+                        <div class="bg-slate-50 dark:bg-slate-900/70 p-4 rounded-xl border border-slate-200 dark:border-slate-700">
+                            <h4 class="text-xs font-bold text-slate-500 uppercase mb-3 flex items-center gap-1.5">
+                                <i class="fa-solid fa-dumbbell text-sky-500"></i> الخواص الميكانيكية المرجعية
+                            </h4>
+                            <div class="space-y-2.5 text-sm">
+                                <div class="flex justify-between border-b border-slate-200 dark:border-slate-700 pb-1.5">
+                                    <span class="text-slate-500">مقاومة الشد (Rm):</span>
+                                    <span class="font-mono font-bold">${alloy.mech?.rm || '—'}</span>
+                                </div>
+                                <div class="flex justify-between border-b border-slate-200 dark:border-slate-700 pb-1.5">
+                                    <span class="text-slate-500">إجهاد الخضوع (Re):</span>
+                                    <span class="font-mono font-bold">${alloy.mech?.re || '—'}</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-slate-500">الصلادة (Hardness):</span>
+                                    <span class="font-mono font-bold text-sky-600 dark:text-sky-400">${alloy.mech?.hardness || '—'}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-slate-50 dark:bg-slate-900/70 p-4 rounded-xl border border-slate-200 dark:border-slate-700">
+                            <h4 class="text-xs font-bold text-slate-500 uppercase mb-2 flex items-center gap-1.5">
+                                <i class="fa-solid fa-industry text-amber-500"></i> التطبيقات الصناعية
+                            </h4>
+                            <p class="text-xs leading-relaxed text-slate-700 dark:text-slate-300">${alloy.apps || 'غير محدد'}</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            // Render Runner-Up Alternatives
+            const runnerUpHtml = runnerUps.map(item => {
+                const a = item.alloy;
+                const badgeColor = item.score >= 85 ? 'text-emerald-600 bg-emerald-50 dark:bg-emerald-900/30 dark:text-emerald-300' :
+                                   item.score >= 65 ? 'text-amber-600 bg-amber-50 dark:bg-amber-900/30 dark:text-amber-300' :
+                                   'text-slate-600 bg-slate-100 dark:bg-slate-700 dark:text-slate-300';
+                return `
+                    <div onclick="selectRunnerUpAsTarget('${a.id}')" class="cursor-pointer p-4 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-sky-500 dark:hover:border-sky-500 bg-slate-50/50 dark:bg-slate-900/40 transition flex flex-col justify-between">
+                        <div>
+                            <div class="flex justify-between items-start gap-2 mb-2">
+                                <span class="font-mono font-bold text-base text-sky-600 dark:text-sky-400">${a.dinNr}</span>
+                                <span class="px-2 py-0.5 rounded-md text-xs font-mono font-bold ${badgeColor}">${item.score}% تطابق</span>
+                            </div>
+                            <div class="font-mono font-bold text-sm text-slate-800 dark:text-slate-100 mb-1">${a.dinSym}</div>
+                            <div class="text-xs text-slate-500 dark:text-slate-400 font-mono">
+                                ${a.aisi ? `AISI: ${a.aisi}` : ''} ${a.gost ? `| GOST: ${a.gost}` : ''}
+                            </div>
+                        </div>
+                        <div class="mt-3 pt-2 border-t border-slate-200 dark:border-slate-700 flex justify-between items-center text-xs text-sky-600 dark:text-sky-400 font-semibold">
+                            <span>فحص التجاوزات لهذه السبيكة</span>
+                            <i class="fa-solid fa-arrow-left"></i>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('runner-up-list').innerHTML = runnerUpHtml || '<p class="text-sm text-slate-500">لا توجد بدائل إضافية.</p>';
+            container.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function selectRunnerUpAsTarget(id) {
+            document.getElementById('target-grade-select').value = id;
+            runSpectrometerMatch();
+        }
+
+        // 7. Key to Steel Comprehensive Table Rendering
+        function renderDatabaseTable() {
+            const query = document.getElementById('db-search-input').value.trim().toLowerCase();
+            const matrixFilter = document.getElementById('filter-matrix').value;
+            const catFilter = document.getElementById('filter-category').value;
+
+            const filtered = alloysDB.filter(a => {
+                if (matrixFilter !== 'ALL' && a.matrix !== matrixFilter) return false;
+                if (catFilter !== 'ALL' && a.category !== catFilter) return false;
+                if (!query) return true;
+
+                const searchable = [
+                    a.dinNr, a.dinSym, a.aisi, a.gost, a.jis, a.category, a.apps
+                ].filter(Boolean).join(' ').toLowerCase();
+
+                return searchable.includes(query);
+            });
+
+            const tbody = document.getElementById('database-table-body');
+            const emptyState = document.getElementById('empty-db-state');
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            tbody.innerHTML = filtered.map(a => {
+                // Format key chemical elements summary
+                const chemBadges = Object.entries(a.chem).slice(0, 5).map(([sym, [min, max]]) => {
+                    const rangeStr = min === 0 ? `≤${max}` : `${min}-${max}`;
+                    return `<span class="inline-block px-1.5 py-0.5 bg-slate-100 dark:bg-slate-700/80 rounded text-[11px] font-mono mr-1 mb-1"><strong>${sym}:</strong>${rangeStr}</span>`;
+                }).join('');
+
+                return `
+                    <tr class="hover:bg-slate-50 dark:hover:bg-slate-700/40 transition">
+                        <td class="py-3 px-4 font-mono font-bold text-sky-600 dark:text-sky-400 whitespace-nowrap">${a.dinNr}</td>
+                        <td class="py-3 px-4 font-mono font-bold text-slate-900 dark:text-white whitespace-nowrap">${a.dinSym}</td>
+                        <td class="py-3 px-4 font-mono text-xs font-semibold text-slate-700 dark:text-slate-300">${a.aisi || '—'}</td>
+                        <td class="py-3 px-4 font-mono text-xs text-slate-600 dark:text-slate-400">
+                            <div>${a.gost ? `GOST: ${a.gost}` : ''}</div>
+                            <div>${a.jis ? `JIS: ${a.jis}` : ''}</div>
+                        </td>
+                        <td class="py-3 px-4">
+                            <span class="px-2 py-1 rounded-md text-xs font-semibold bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 whitespace-nowrap">${a.category}</span>
+                        </td>
+                        <td class="py-3 px-4 max-w-xs">${chemBadges}</td>
+                        <td class="py-3 px-4 text-center whitespace-nowrap no-print">
+                            <div class="flex items-center justify-center gap-1.5">
+                                <button onclick="openAlloyDetail('${a.id}')" title="عرض البطاقة الفنية الكاملة" class="p-2 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 dark:bg-sky-900/40 dark:text-sky-300 transition">
+                                    <i class="fa-solid fa-eye"></i>
+                                </button>
+                                <button onclick="testAlloyInSpectrolab('${a.id}')" title="اختبار في مطابقة SPECTROLAB" class="p-2 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300 transition">
+                                    <i class="fa-solid fa-microscope"></i>
+                                </button>
+                                ${a.isCustom ? `
+                                <button onclick="deleteCustomAlloy('${a.id}')" title="حذف السبيكة المخصصة" class="p-2 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300 transition">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>` : ''}
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function testAlloyInSpectrolab(id) {
+            const alloy = alloysDB.find(a => a.id === id);
+            if (!alloy) return;
+            switchTab('spectrolab');
+            document.getElementById('oes-matrix').value = alloy.matrix;
+            updateBalanceElement();
+            document.getElementById('target-grade-select').value = alloy.id;
+            showToast(`تم تحديد ${alloy.dinSym} كمواصفة مستهدفة للمقارنة`, 'info');
+        }
+
+        // 8. Alloy Datasheet Detail Modal
+        function openAlloyDetail(id) {
+            const a = alloysDB.find(item => item.id === id);
+            if (!a) return;
+
+            const chemRows = Object.entries(a.chem).map(([sym, [min, max]]) => `
+                <tr class="border-b border-slate-200 dark:border-slate-700">
+                    <td class="py-2 px-4 font-mono font-bold text-sky-600 dark:text-sky-400">${sym}</td>
+                    <td class="py-2 px-4 font-mono text-sm">${min.toFixed(3)} %</td>
+                    <td class="py-2 px-4 font-mono text-sm">${max.toFixed(3)} %</td>
+                </tr>
+            `).join('');
+
+            document.getElementById('alloy-detail-content').innerHTML = `
+                <div class="bg-slate-900 text-white px-6 py-4 flex items-center justify-between">
+                    <div>
+                        <span class="text-xs font-mono text-sky-400 uppercase">${a.category} | Matrix: ${a.matrix}</span>
+                        <h3 class="text-xl font-extrabold font-mono mt-0.5">${a.dinNr} — ${a.dinSym}</h3>
+                    </div>
+                    <button onclick="closeAlloyDetail()" class="text-slate-400 hover:text-white text-xl">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+
+                <div class="p-6 space-y-6 max-h-[80vh] overflow-y-auto">
+                    <!-- International Standards Grid -->
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                            <div class="text-xs text-slate-500">DIN / EN رقم</div>
+                            <div class="font-mono font-bold text-base mt-0.5">${a.dinNr}</div>
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                            <div class="text-xs text-slate-500">AISI / SAE / ASTM</div>
+                            <div class="font-mono font-bold text-base mt-0.5">${a.aisi || '—'}</div>
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                            <div class="text-xs text-slate-500">GOST (الروسي)</div>
+                            <div class="font-mono font-bold text-base mt-0.5">${a.gost || '—'}</div>
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                            <div class="text-xs text-slate-500">JIS (الياباني)</div>
+                            <div class="font-mono font-bold text-base mt-0.5">${a.jis || '—'}</div>
+                        </div>
+                    </div>
+
+                    <!-- Composition & Mechanical Split -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <h4 class="text-sm font-bold mb-2 flex items-center gap-2">
+                                <i class="fa-solid fa-vial text-sky-500"></i> التركيب الكيميائي القياسي (wt%)
+                            </h4>
+                            <table class="w-full text-right border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden">
+                                <thead class="bg-slate-100 dark:bg-slate-900 text-xs font-bold">
+                                    <tr>
+                                        <th class="py-2 px-4">العنصر</th>
+                                        <th class="py-2 px-4">الحد الأدنى (Min)</th>
+                                        <th class="py-2 px-4">الحد الأقصى (Max)</th>
+                                    </tr>
+                                </thead>
+                                <tbody>${chemRows}</tbody>
+                            </table>
+                        </div>
+
+                        <div class="space-y-4">
+                            <div>
+                                <h4 class="text-sm font-bold mb-2 flex items-center gap-2">
+                                    <i class="fa-solid fa-gauge-high text-emerald-500"></i> الخواص الميكانيكية
+                                </h4>
+                                <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 space-y-3 text-sm">
+                                    <div class="flex justify-between">
+                                        <span class="text-slate-500">مقاومة الشد (Rm):</span>
+                                        <span class="font-mono font-bold">${a.mech?.rm || '—'}</span>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <span class="text-slate-500">إجهاد الخضوع (Re):</span>
+                                        <span class="font-mono font-bold">${a.mech?.re || '—'}</span>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <span class="text-slate-500">الصلادة القياسية:</span>
+                                        <span class="font-mono font-bold text-sky-600 dark:text-sky-400">${a.mech?.hardness || '—'}</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div>
+                                <h4 class="text-sm font-bold mb-2 flex items-center gap-2">
+                                    <i class="fa-solid fa-gears text-amber-500"></i> الاستخدامات الصناعية
+                                </h4>
+                                <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm leading-relaxed">
+                                    ${a.apps || 'لا توجد ملاحظات مسجلة.'}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex justify-between items-center pt-4 border-t border-slate-200 dark:border-slate-700">
+                        <button onclick="closeAlloyDetail(); testAlloyInSpectrolab('${a.id}')" class="px-4 py-2 bg-sky-600 hover:bg-sky-500 text-white text-sm font-bold rounded-lg transition">
+                            <i class="fa-solid fa-microscope"></i> استخدام للمطابقة في SPECTROLAB
+                        </button>
+                        <button onclick="closeAlloyDetail()" class="px-4 py-2 bg-slate-200 dark:bg-slate-700 text-sm font-semibold rounded-lg">إغلاق</button>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('alloy-detail-modal').classList.remove('hidden');
+        }
+
+        function closeAlloyDetail() {
+            document.getElementById('alloy-detail-modal').classList.add('hidden');
+        }
+
+        // 9. Add Custom Alloy Modal & Persistence
+        function renderCustomFormElements() {
+            const grid = document.getElementById('custom-elements-grid');
+            grid.innerHTML = ELEMENTS.map(el => `
+                <div class="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                    <div class="font-mono font-bold text-xs text-slate-700 dark:text-slate-200 mb-1.5">${el.symbol} (${el.name})</div>
+                    <div class="flex items-center gap-1.5">
+                        <input type="number" id="cust-min-${el.symbol}" step="0.001" min="0" max="100" placeholder="Min" class="w-1/2 px-2 py-1 text-xs font-mono rounded border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800">
+                        <input type="number" id="cust-max-${el.symbol}" step="0.001" min="0" max="100" placeholder="Max" class="w-1/2 px-2 py-1 text-xs font-mono rounded border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800">
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function openAddAlloyModal() {
+            document.getElementById('add-alloy-form').reset();
+            document.getElementById('add-alloy-modal').classList.remove('hidden');
+        }
+
+        function closeAddAlloyModal() {
+            document.getElementById('add-alloy-modal').classList.add('hidden');
+        }
+
+        function saveCustomAlloy(event) {
+            event.preventDefault();
+            const chem = {};
+            ELEMENTS.forEach(el => {
+                const minRaw = document.getElementById(`cust-min-${el.symbol}`).value;
+                const maxRaw = document.getElementById(`cust-max-${el.symbol}`).value;
+                if (minRaw !== '' || maxRaw !== '') {
+                    const min = minRaw !== '' ? parseFloat(minRaw) : 0;
+                    const max = maxRaw !== '' ? parseFloat(maxRaw) : min;
+                    chem[el.symbol] = [min, max];
+                }
+            });
+
+            if (Object.keys(chem).length === 0) {
+                showToast('يرجى إدخال حد عنصر كيميائي واحد على الأقل للسبيكة', 'warning');
+                return;
+            }
+
+            const newAlloy = {
+                id: 'CUST-' + Date.now(),
+                isCustom: true,
+                matrix: document.getElementById('new-matrix').value,
+                category: document.getElementById('new-category').value,
+                dinNr: document.getElementById('new-din-nr').value.trim(),
+                dinSym: document.getElementById('new-din-sym').value.trim(),
+                aisi: document.getElementById('new-aisi').value.trim(),
+                gost: document.getElementById('new-gost').value.trim(),
+                jis: document.getElementById('new-jis').value.trim(),
+                chem,
+                mech: {
+                    rm: document.getElementById('new-rm').value.trim(),
+                    re: document.getElementById('new-re').value.trim(),
+                    hardness: document.getElementById('new-hardness').value.trim()
+                },
+                apps: document.getElementById('new-apps').value.trim()
+            };
+
+            alloysDB.unshift(newAlloy);
+            saveDatabaseToStorage();
+            renderDatabaseTable();
+            closeAddAlloyModal();
+            showToast(`تمت إضافة السبيكة ${newAlloy.dinSym} بنجاح إلى قاعدة البيانات`, 'success');
+        }
+
+        function deleteCustomAlloy(id) {
+            alloysDB = alloysDB.filter(a => a.id !== id);
+            saveDatabaseToStorage();
+            renderDatabaseTable();
+            showToast('تم حذف السبيكة المخصصة', 'info');
+        }
+
+        // 10. JSON Backup Export & Import
+        function exportDatabaseJSON() {
+            const dataStr = JSON.stringify(alloysDB, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `spectrolab_key_to_steel_backup_${new Date().toISOString().slice(0, 10)}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('تم تصدير ملف النسخة الاحتياطية بنجاح', 'success');
+        }
+
+        function importDatabaseJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    if (Array.isArray(imported) && imported.length > 0 && imported[0].dinSym) {
+                        alloysDB = imported;
+                        saveDatabaseToStorage();
+                        renderDatabaseTable();
+                        showToast(`تم استيراد ${imported.length} سبيكة بنجاح`, 'success');
+                    } else {
+                        showToast('صيغة الملف غير صالحة', 'error');
+                    }
+                } catch (err) {
+                    showToast('خطأ في قراءة ملف JSON', 'error');
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        // 11. Custom Non-Blocking Toast Notification System (Replaces alert)
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const colors = {
+                info: 'bg-slate-800 text-white border-sky-500',
+                success: 'bg-emerald-800 text-white border-emerald-400',
+                warning: 'bg-amber-800 text-white border-amber-400',
+                error: 'bg-rose-800 text-white border-rose-400'
+            };
+            const icons = {
+                info: 'fa-circle-info text-sky-400',
+                success: 'fa-circle-check text-emerald-400',
+                warning: 'fa-triangle-exclamation text-amber-400',
+                error: 'fa-circle-xmark text-rose-400'
+            };
+
+            const toast = document.createElement('div');
+            toast.className = `px-4 py-3 rounded-xl shadow-lg border-r-4 flex items-center gap-3 text-sm font-semibold transition-all duration-300 ${colors[type] || colors.info}`;
+            toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info}"></i><span>${message}</span>`;
+
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+    </script>
+</body>
+</html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مفتاح المعادن الذكي — مساعد SPECTROLAB المخبري</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Cairo & JetBrains Mono for technical codes -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Cairo', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        lab: {
+                            900: '#0b1120',
+                            800: '#131c31',
+                            700: '#1e293b',
+                            accent: '#0284c7',
+                            steel: '#475569'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        .dark ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #94a3b8;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
+
+        /* Force LTR for chemical symbols, numbers, and metallurgical standards */
+        .ltr-code {
+            direction: ltr;
+            display: inline-block;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Print Media Styles for Laboratory Reports */
+        @media print {
+            body {
+                background: white !important;
+                color: black !important;
+                font-size: 12pt;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-only {
+                display: block !important;
+            }
+            .print-card {
+                border: 1px solid #cbd5e1 !important;
+                box-shadow: none !important;
+                break-inside: avoid;
+                margin-bottom: 1rem;
+            }
+            header {
+                position: static !important;
+                border-bottom: 2px solid #0f172a !important;
+                background: white !important;
+                color: black !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 dark:bg-lab-900 dark:text-slate-100 transition-colors duration-200 min-h-screen flex flex-col">
+
+    <!-- Top Notification Toast Container -->
+    <div id="toast-container" class="fixed bottom-5 left-5 z-50 flex flex-col gap-2 no-print"></div>
+
+    <!-- Header & Navigation Bar -->
+    <header class="bg-slate-900 text-white shadow-lg sticky top-0 z-40 border-b border-slate-700">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-4">
+            <!-- Brand & Title -->
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-sky-500 to-blue-700 flex items-center justify-center shadow-md border border-sky-400/30">
+                    <i class="fa-solid fa-atom text-xl text-white"></i>
+                </div>
+                <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <h1 class="text-lg sm:text-xl font-bold tracking-tight">مفتاح المعادن الذكي</h1>
+                        <span class="px-2 py-0.5 text-xs font-mono font-semibold bg-sky-500/20 text-sky-300 border border-sky-500/40 rounded-md">SPECTROLAB OES</span>
+                        <span class="px-2 py-0.5 text-xs font-mono font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 rounded-md ltr-code">Designed by Marwan Motlak</span>
+                    </div>
+                    <p class="text-xs text-slate-400">نظام المطابقة الكيميائية والمواصفات القياسية للمختبرات المعدنية</p>
+                </div>
+            </div>
+
+            <!-- Action Controls -->
+            <div class="flex flex-wrap items-center gap-2 no-print">
+                <button onclick="openAddAlloyModal()" class="px-3 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold rounded-lg shadow transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-plus"></i>
+                    <span>إضافة سبيكة</span>
+                </button>
+                
+                <button onclick="exportDatabaseJSON()" title="نسخ احتياطي لقاعدة البيانات" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-medium rounded-lg border border-slate-700 transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-download"></i>
+                    <span class="hidden md:inline">تصدير JSON</span>
+                </button>
+
+                <label title="استيراد قاعدة بيانات" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-medium rounded-lg border border-slate-700 transition flex items-center gap-1.5 cursor-pointer">
+                    <i class="fa-solid fa-upload"></i>
+                    <span class="hidden md:inline">استيراد</span>
+                    <input type="file" id="import-json-input" accept=".json" class="hidden" onchange="importDatabaseJSON(event)">
+                </label>
+
+                <button onclick="window.print()" class="px-3 py-2 bg-sky-600 hover:bg-sky-500 text-white text-sm font-semibold rounded-lg shadow transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-print"></i>
+                    <span class="hidden sm:inline">طباعة التقرير</span>
+                </button>
+
+                <button onclick="toggleDarkMode()" id="theme-toggle" class="p-2.5 bg-slate-800 hover:bg-slate-700 text-amber-400 rounded-lg border border-slate-700 transition" title="تبديل المظهر الليلي/النهاري">
+                    <i class="fa-solid fa-moon" id="theme-icon"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- View Switcher Tabs -->
+        <div class="bg-slate-800/90 border-t border-slate-700/80 no-print">
+            <div class="max-w-7xl mx-auto px-4 flex gap-1 overflow-x-auto">
+                <button onclick="switchTab('spectrolab')" id="tab-spectrolab" class="tab-btn px-4 py-2.5 text-sm font-bold border-b-2 border-sky-400 text-sky-400 flex items-center gap-2 whitespace-nowrap transition">
+                    <i class="fa-solid fa-microscope"></i>
+                    <span>مطابقة تحليل SPECTROLAB الفورية</span>
+                </button>
+                <button onclick="switchTab('database')" id="tab-database" class="tab-btn px-4 py-2.5 text-sm font-semibold border-b-2 border-transparent text-slate-300 hover:text-white flex items-center gap-2 whitespace-nowrap transition">
+                    <i class="fa-solid fa-table-list"></i>
+                    <span>دليل مفتاح المعادن الشامل (<span id="db-count-badge">0</span>)</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Print Header (Only visible when printing) -->
+    <div class="hidden print-only max-w-7xl mx-auto px-4 pt-4 pb-2 border-b border-slate-300 mb-4">
+        <div class="flex justify-between items-center">
+            <div>
+                <h2 class="text-xl font-bold">تقرير الفحص الكيميائي والمطابقة المعدنية (SPECTROLAB OES)</h2>
+                <p class="text-sm text-slate-600">مختبر ضبط الجودة والتحليل الطيفي — Designed by Marwan Motlak</p>
+            </div>
+            <div class="text-left font-mono text-xs text-slate-600" id="print-timestamp"></div>
+        </div>
+    </div>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6">
+
+        <!-- ===================================================================== -->
+        <!-- SECTION 1: SPECTROLAB OES ANALYZER & AUTO-MATCHER                     -->
+        <!-- ===================================================================== -->
+        <section id="view-spectrolab" class="space-y-6">
+            
+            <!-- Spectrometer Input Console -->
+            <div class="bg-white dark:bg-lab-800 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 p-5 print-card">
+                <div class="flex flex-wrap items-center justify-between gap-4 pb-4 mb-5 border-b border-slate-200 dark:border-slate-700">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                            إدخال قراءات التحليل الطيفي (SPECTROLAB wt%)
+                        </h2>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">أدخل النسب المئوية للعناصر الظاهرة على شاشة الجهاز لتحديد السبيكة المطابقة وفحص التجاوزات</p>
+                    </div>
+
+                    <!-- Matrix Selector & Quick Presets -->
+                    <div class="flex flex-wrap items-center gap-2 no-print">
+                        <div class="flex items-center bg-slate-100 dark:bg-slate-900 p-1 rounded-lg border border-slate-200 dark:border-slate-700">
+                            <span class="text-xs font-bold px-2 text-slate-500">الأساس (Matrix):</span>
+                            <select id="oes-matrix" onchange="updateBalanceElement()" class="bg-white dark:bg-slate-800 text-sm font-mono font-bold px-2.5 py-1 rounded border border-slate-300 dark:border-slate-600 text-sky-700 dark:text-sky-400 focus:outline-none">
+                                <option value="Fe">Fe (حديد / فولاذ)</option>
+                                <option value="Al">Al (ألومنيوم)</option>
+                                <option value="Cu">Cu (نحاس)</option>
+                            </select>
+                        </div>
+
+                        <div class="flex flex-wrap gap-1.5">
+                            <button onclick="loadPreset('1045')" class="px-2.5 py-1.5 text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 rounded-lg border border-slate-300 dark:border-slate-600 transition">
+                                تجربة: فولاذ <span class="ltr-code font-bold">C45 / 1045</span>
+                            </button>
+                            <button onclick="loadPreset('304')" class="px-2.5 py-1.5 text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 rounded-lg border border-slate-300 dark:border-slate-600 transition">
+                                تجربة: ستانلس <span class="ltr-code font-bold">304</span>
+                            </button>
+                            <button onclick="loadPreset('4140')" class="px-2.5 py-1.5 text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 rounded-lg border border-slate-300 dark:border-slate-600 transition">
+                                تجربة: سبائكي <span class="ltr-code font-bold">42CrMo4</span>
+                            </button>
+                            <button onclick="loadPreset('6061')" class="px-2.5 py-1.5 text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 rounded-lg border border-slate-300 dark:border-slate-600 transition">
+                                تجربة: ألومنيوم <span class="ltr-code font-bold">6061</span>
+                            </button>
+                            <button onclick="clearSpectrometerInputs()" class="px-2.5 py-1.5 text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 dark:bg-rose-900/30 dark:text-rose-300 rounded-lg border border-rose-200 dark:border-rose-800 transition">
+                                <i class="fa-solid fa-eraser"></i> تصفير
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sample Metadata Row -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-5">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">رقم العينة / الصبة (Sample / Heat ID)</label>
+                        <input type="text" id="sample-id" placeholder="مثال: H-2026-884" class="w-full px-3 py-2 text-sm font-mono bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">المواصفة المستهدفة (اختياري للمقارنة المباشرة)</label>
+                        <select id="target-grade-select" onchange="runSpectrometerMatch()" class="w-full px-3 py-2 text-sm bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                            <option value="">-- بحث تلقائي شامل في كل قاعدة البيانات --</option>
+                        </select>
+                    </div>
+                    <div class="flex items-end">
+                        <div class="w-full bg-slate-100 dark:bg-slate-900 px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 flex justify-between items-center">
+                            <span class="text-xs font-semibold text-slate-500">المتبقي (Balance <span id="balance-symbol" class="font-mono font-bold text-slate-800 dark:text-slate-200">Fe</span>):</span>
+                            <span id="balance-value" class="font-mono font-bold text-base text-sky-600 dark:text-sky-400">100.000 %</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Elemental Channels Grid (Mimicking SPECTROLAB Spark Analyzer Channels) -->
+                <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-7 gap-3" id="elements-input-grid">
+                    <!-- Generated dynamically via JS -->
+                </div>
+
+                <!-- Action Button -->
+                <div class="mt-6 flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-slate-200 dark:border-slate-700 no-print">
+                    <div class="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-2">
+                        <i class="fa-solid fa-circle-info text-sky-500"></i>
+                        <span>تلميح: اترك الخانة فارغة للعناصر غير المقاسة أو غير الموجودة في العينة.</span>
+                    </div>
+                    <button onclick="runSpectrometerMatch()" class="w-full sm:w-auto px-6 py-3 bg-gradient-to-r from-sky-600 to-blue-700 hover:from-sky-500 hover:to-blue-600 text-white font-bold rounded-xl shadow-md hover:shadow-lg transition flex items-center justify-center gap-2 text-base">
+                        <i class="fa-solid fa-magnifying-glass-chart"></i>
+                        <span>مطابقة العينة تلقائياً (Auto-Match)</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Spectrometer Match Results Panel -->
+            <div id="match-results-container" class="hidden space-y-6">
+                <!-- Top Best Match Detailed Tolerance Breakdown -->
+                <div id="best-match-card" class="bg-white dark:bg-lab-800 rounded-2xl shadow-md border-2 border-sky-500/50 p-5 print-card">
+                    <!-- Populated dynamically -->
+                </div>
+
+                <!-- Alternative & Runner-up Grades -->
+                <div class="bg-white dark:bg-lab-800 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 p-5 print-card">
+                    <h3 class="text-base font-bold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
+                        <i class="fa-solid fa-ranking-star text-amber-500"></i>
+                        <span>أقرب السبائك البديلة والمطابقة في المواصفات العالمية</span>
+                    </h3>
+                    <div id="runner-up-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                        <!-- Populated dynamically -->
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- SECTION 2: COMPREHENSIVE KEY TO STEEL DATABASE & CROSS-REFERENCE      -->
+        <!-- ===================================================================== -->
+        <section id="view-database" class="hidden space-y-6">
+            
+            <!-- Search & Filter Control Panel -->
+            <div class="bg-white dark:bg-lab-800 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 p-5 no-print">
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+                    <!-- Instant Global Search -->
+                    <div class="md:col-span-6 relative">
+                        <label class="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1">بحث شامل (رقم DIN، الرمز، AISI، GOST، JIS، أو التطبيق)</label>
+                        <div class="relative">
+                            <input type="text" id="db-search-input" oninput="renderDatabaseTable()" placeholder="مثال: 1.4301 أو 304 أو St37 أو 42CrMo4 أو 12Х18Н10Т أو 6061..." class="w-full pl-10 pr-4 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                            <i class="fa-solid fa-search absolute left-3.5 top-3.5 text-slate-400"></i>
+                        </div>
+                    </div>
+
+                    <!-- Matrix Filter -->
+                    <div class="md:col-span-3">
+                        <label class="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1">المعدن الأساسي (Matrix)</label>
+                        <select id="filter-matrix" onchange="renderDatabaseTable()" class="w-full px-3 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                            <option value="ALL">جميع المعادن (الكل)</option>
+                            <option value="Fe">حديد وفولاذ (Fe)</option>
+                            <option value="Al">سبائك الألومنيوم (Al)</option>
+                            <option value="Cu">سبائك النحاس (Cu)</option>
+                        </select>
+                    </div>
+
+                    <!-- Category Filter -->
+                    <div class="md:col-span-3">
+                        <label class="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1">التصنيف المعدني</label>
+                        <select id="filter-category" onchange="renderDatabaseTable()" class="w-full px-3 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                            <option value="ALL">جميع التصنيفات</option>
+                            <option value="فولاذ كربوني وإنشائي">فولاذ كربوني وإنشائي (Carbon Steel)</option>
+                            <option value="فولاذ سبائكي">فولاذ سبائكي (Alloy Steel)</option>
+                            <option value="فولاذ مقاوم للصدأ">فولاذ مقاوم للصدأ (Stainless Steel)</option>
+                            <option value="فولاذ عدد وقوالب">فولاذ عدد وقوالب (Tool Steel)</option>
+                            <option value="سبائك غير حديدية">سبائك غير حديدية (Non-Ferrous)</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cross-Reference Table -->
+            <div class="bg-white dark:bg-lab-800 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 overflow-hidden print-card">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-right border-collapse">
+                        <thead>
+                            <tr class="bg-slate-100 dark:bg-slate-900/80 border-b border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-600 dark:text-slate-300 uppercase">
+                                <th class="py-3.5 px-4">الرقم القياسي<br><span class="font-mono text-[11px] text-sky-600 dark:text-sky-400">DIN / EN W-Nr</span></th>
+                                <th class="py-3.5 px-4">الرمز الأوروبي<br><span class="font-mono text-[11px] text-slate-400">DIN / EN Symbol</span></th>
+                                <th class="py-3.5 px-4">المكافئ الأمريكي<br><span class="font-mono text-[11px] text-slate-400">AISI / SAE / ASTM</span></th>
+                                <th class="py-3.5 px-4">الروسي / الياباني<br><span class="font-mono text-[11px] text-slate-400">GOST / JIS</span></th>
+                                <th class="py-3.5 px-4">التصنيف</th>
+                                <th class="py-3.5 px-4">أهم العناصر الكيميائية (%)</th>
+                                <th class="py-3.5 px-4 text-center no-print">إجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="database-table-body" class="divide-y divide-slate-200 dark:divide-slate-700 text-sm">
+                            <!-- Rows rendered via JS -->
+                        </tbody>
+                    </table>
+                </div>
+                <div id="empty-db-state" class="hidden py-12 text-center">
+                    <i class="fa-solid fa-folder-open text-4xl text-slate-300 dark:text-slate-600 mb-3"></i>
+                    <p class="text-slate-500 dark:text-slate-400 font-semibold">لا توجد سبائك تطابق معايير البحث الحالية.</p>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 1: ALLOY TECHNICAL DATASHEET MODAL                              -->
+    <!-- ===================================================================== -->
+    <div id="alloy-detail-modal" class="fixed inset-0 z-50 hidden bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white dark:bg-lab-800 rounded-2xl max-w-4xl w-full shadow-2xl border border-slate-200 dark:border-slate-700 overflow-hidden my-8">
+            <div id="alloy-detail-content">
+                <!-- Populated dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 2: ADD / EDIT CUSTOM ALLOY MODAL                                -->
+    <!-- ===================================================================== -->
+    <div id="add-alloy-modal" class="fixed inset-0 z-50 hidden bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white dark:bg-lab-800 rounded-2xl max-w-4xl w-full shadow-2xl border border-slate-200 dark:border-slate-700 overflow-hidden my-8">
+            <div class="bg-slate-900 text-white px-6 py-4 flex items-center justify-between">
+                <h3 class="text-lg font-bold flex items-center gap-2">
+                    <i class="fa-solid fa-flask text-emerald-400"></i>
+                    <span>إضافة سبيكة جديدة إلى قاعدة بيانات المختبر</span>
+                </h3>
+                <button onclick="closeAddAlloyModal()" class="text-slate-400 hover:text-white text-xl">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            
+            <form id="add-alloy-form" onsubmit="saveCustomAlloy(event)" class="p-6 space-y-5 max-h-[80vh] overflow-y-auto">
+                <!-- Basic Standards Info -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold mb-1">المعدن الأساسي (Matrix) *</label>
+                        <select id="new-matrix" required class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 text-sm font-mono">
+                            <option value="Fe">Fe (حديد / فولاذ)</option>
+                            <option value="Al">Al (ألومنيوم)</option>
+                            <option value="Cu">Cu (نحاس)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold mb-1">التصنيف المعدني *</label>
+                        <select id="new-category" required class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 text-sm">
+                            <option value="فولاذ كربوني وإنشائي">فولاذ كربوني وإنشائي</option>
+                            <option value="فولاذ سبائكي">فولاذ سبائكي</option>
+                            <option value="فولاذ مقاوم للصدأ">فولاذ مقاوم للصدأ</option>
+                            <option value="فولاذ عدد وقوالب">فولاذ عدد وقوالب</option>
+                            <option value="سبائك غير حديدية">سبائك غير حديدية</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold mb-1">رقم المادة <span class="ltr-code">DIN W-Nr</span> *</label>
+                        <input type="text" id="new-din-nr" required placeholder="مثال: 1.7225" class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 text-sm font-mono">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold mb-1">الرمز الأوروبي <span class="ltr-code">DIN/EN</span> *</label>
+                        <input type="text" id="new-din-sym" required placeholder="42CrMo4" class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 text-sm font-mono">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold mb-1">المعيار الأمريكي <span class="ltr-code">AISI/ASTM</span></label>
+                        <input type="text" id="new-aisi" placeholder="4140" class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 text-sm font-mono">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold mb-1">المعيار الروسي <span class="ltr-code">GOST</span></label>
+                        <input type="text" id="new-gost" placeholder="38ХМ" class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 text-sm font-mono">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold mb-1">المعيار الياباني <span class="ltr-code">JIS</span></label>
+                        <input type="text" id="new-jis" placeholder="SCM440" class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 text-sm font-mono">
+                    </div>
+                </div>
+
+                <!-- Chemical Composition Min/Max Inputs -->
+                <div>
+                    <h4 class="text-sm font-bold text-sky-600 dark:text-sky-400 mb-2 border-b border-slate-200 dark:border-slate-700 pb-1">الحدود الكيميائية المسموحة (Min - Max wt%)</h4>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-3" id="custom-elements-grid">
+                        <!-- Populated dynamically -->
+                    </div>
+                </div>
+
+                <!-- Mechanical Properties & Applications -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold mb-1">مقاومة الشد <span class="ltr-code">Rm (MPa)</span></label>
+                        <input type="text" id="new-rm" placeholder="900 - 1100" class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 text-sm font-mono">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold mb-1">إجهاد الخضوع <span class="ltr-code">Re (MPa)</span></label>
+                        <input type="text" id="new-re" placeholder="650 min" class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 text-sm font-mono">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold mb-1">الصلادة <span class="ltr-code">Hardness (HB/HRC)</span></label>
+                        <input type="text" id="new-hardness" placeholder="280 - 320 HB" class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 text-sm font-mono">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold mb-1">الاستخدامات الصناعية والملاحظات المخبرية</label>
+                    <input type="text" id="new-apps" placeholder="مثال: الأعمدة المرفقية، التروس عالية الإجهاد، البراغي عالية المقاومة..." class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 text-sm">
+                </div>
+
+                <div class="flex justify-end gap-3 pt-4 border-t border-slate-200 dark:border-slate-700">
+                    <button type="button" onclick="closeAddAlloyModal()" class="px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-600 text-sm font-semibold hover:bg-slate-100 dark:hover:bg-slate-700">إلغاء</button>
+                    <button type="submit" class="px-6 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold shadow">حفظ السبيكة في قاعدة البيانات</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-white dark:bg-lab-800 border-t border-slate-200 dark:border-slate-700 py-4 mt-12 no-print">
+        <div class="max-w-7xl mx-auto px-4 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+            <div>مفتاح المعادن الذكي — <span class="font-mono font-semibold text-slate-700 dark:text-slate-200">Designed by Marwan Motlak</span> | مساعد مختبرات التحليل الطيفي <span class="font-mono font-bold text-slate-700 dark:text-slate-300">SPECTROLAB OES</span></div>
+            <div>البيانات الكيميائية مرجعية لأغراض المطابقة المخبرية السريعة (DIN / EN / AISI / GOST / JIS)</div>
+        </div>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- JAVASCRIPT APPLICATION LOGIC & METALLURGICAL DATABASE                 -->
+    <!-- ===================================================================== -->
+    <script>
+        // 1. Core Chemical Elements Supported in SPECTROLAB Channels
+        const ELEMENTS = [
+            { symbol: 'C', name: 'كربون', step: '0.001' },
+            { symbol: 'Si', name: 'سيليكون', step: '0.01' },
+            { symbol: 'Mn', name: 'منغنيز', step: '0.01' },
+            { symbol: 'P', name: 'فوسفور', step: '0.001' },
+            { symbol: 'S', name: 'كبريت', step: '0.001' },
+            { symbol: 'Cr', name: 'كروم', step: '0.01' },
+            { symbol: 'Ni', name: 'نيكل', step: '0.01' },
+            { symbol: 'Mo', name: 'موليبدنوم', step: '0.01' },
+            { symbol: 'Cu', name: 'نحاس', step: '0.01' },
+            { symbol: 'Al', name: 'ألومنيوم', step: '0.01' },
+            { symbol: 'V', name: 'فاناديوم', step: '0.01' },
+            { symbol: 'Ti', name: 'تيتانيوم', step: '0.01' },
+            { symbol: 'Mg', name: 'مغنيسيوم', step: '0.01' },
+            { symbol: 'Zn', name: 'زنك', step: '0.01' }
+        ];
+
+        // 2. Comprehensive Pre-Loaded Metallurgical Database (19 Essential Grades)
+        const DEFAULT_ALLOYS = [
+            // --- Carbon & Structural Steels ---
+            {
+                id: '1.0037',
+                matrix: 'Fe',
+                category: 'فولاذ كربوني وإنشائي',
+                dinNr: '1.0037',
+                dinSym: 'S235JR (St 37-2)',
+                aisi: 'A283 Gr.C / 1015',
+                gost: 'Ст3сп',
+                jis: 'SS330',
+                chem: {
+                    C: [0, 0.17], Si: [0, 0.35], Mn: [0, 1.40], P: [0, 0.040], S: [0, 0.040], Cu: [0, 0.55]
+                },
+                mech: { rm: '360 - 510 MPa', re: '235 MPa min', hardness: '110 - 150 HB' },
+                apps: 'الهياكل المعدنية العامة، الجسور، الخزانات، الأنابيب الملحومة، والأجزاء غير المعرضة لإجهادات عالية.'
+            },
+            {
+                id: '1.0045',
+                matrix: 'Fe',
+                category: 'فولاذ كربوني وإنشائي',
+                dinNr: '1.0045',
+                dinSym: 'S355JR (St 52-3)',
+                aisi: 'A572 Gr.50',
+                gost: '17Г1С / Ст5сп',
+                jis: 'SM490A',
+                chem: {
+                    C: [0, 0.24], Si: [0, 0.55], Mn: [0, 1.60], P: [0, 0.035], S: [0, 0.035], Cu: [0, 0.55]
+                },
+                mech: { rm: '470 - 630 MPa', re: '355 MPa min', hardness: '140 - 185 HB' },
+                apps: 'الإنشاءات الهندسية الثقيلة، الرافعات، هياكل الشاحنات، الأبراج المعدنية، والمعدات الإنشائية.'
+            },
+            {
+                id: '1.0402',
+                matrix: 'Fe',
+                category: 'فولاذ كربوني وإنشائي',
+                dinNr: '1.0402',
+                dinSym: 'C22',
+                aisi: '1020',
+                gost: '20',
+                jis: 'S20C',
+                chem: {
+                    C: [0.17, 0.24], Si: [0, 0.40], Mn: [0.40, 0.70], P: [0, 0.045], S: [0, 0.045], Cr: [0, 0.40], Ni: [0, 0.40], Mo: [0, 0.10]
+                },
+                mech: { rm: '410 - 540 MPa', re: '240 MPa min', hardness: '120 - 160 HB' },
+                apps: 'الأعمدة الخفيفة، المسامير، جلب التوجيه، والأجزاء القابلة للكربنة السطحية.'
+            },
+            {
+                id: '1.0503',
+                matrix: 'Fe',
+                category: 'فولاذ كربوني وإنشائي',
+                dinNr: '1.0503',
+                dinSym: 'C45',
+                aisi: '1045',
+                gost: '45',
+                jis: 'S45C',
+                chem: {
+                    C: [0.42, 0.50], Si: [0, 0.40], Mn: [0.50, 0.80], P: [0, 0.045], S: [0, 0.045], Cr: [0, 0.40], Ni: [0, 0.40], Mo: [0, 0.10]
+                },
+                mech: { rm: '580 - 750 MPa', re: '340 MPa min', hardness: '170 - 220 HB' },
+                apps: 'أعمدة نقل الحركة، التروس المتوسطة، المحاور، البراغي، والقوالب البسيطة القابلة للتقسية السطحية.'
+            },
+            {
+                id: 'ASTM-A36',
+                matrix: 'Fe',
+                category: 'فولاذ كربوني وإنشائي',
+                dinNr: '1.0038 (قريب)',
+                dinSym: 'S235JRG2',
+                aisi: 'ASTM A36',
+                gost: 'Ст3сп5',
+                jis: 'SS400',
+                chem: {
+                    C: [0, 0.26], Si: [0, 0.40], Mn: [0.60, 0.90], P: [0, 0.040], S: [0, 0.050], Cu: [0.20, 0.40]
+                },
+                mech: { rm: '400 - 550 MPa', re: '250 MPa min', hardness: '119 - 159 HB' },
+                apps: 'الألواح الإنشائية الأمريكية، الزوايا، الجسور، والمباني الصناعية.'
+            },
+
+            // --- Alloy & Spring Steels ---
+            {
+                id: '1.7225',
+                matrix: 'Fe',
+                category: 'فولاذ سبائكي',
+                dinNr: '1.7225',
+                dinSym: '42CrMo4',
+                aisi: '4140',
+                gost: '38ХМ / 40ХФА',
+                jis: 'SCM440',
+                chem: {
+                    C: [0.38, 0.45], Si: [0, 0.40], Mn: [0.60, 0.90], P: [0, 0.025], S: [0, 0.035], Cr: [0.90, 1.20], Mo: [0.15, 0.30]
+                },
+                mech: { rm: '900 - 1100 MPa', re: '650 MPa min', hardness: '270 - 330 HB' },
+                apps: 'أعمدة الكرنك، التروس عالية التحمل، محاور السيارات، البراغي عالية المقاومة (Grade 10.9/12.9).'
+            },
+            {
+                id: '1.7131',
+                matrix: 'Fe',
+                category: 'فولاذ سبائكي',
+                dinNr: '1.7131',
+                dinSym: '16MnCr5',
+                aisi: '5115',
+                gost: '18ХГ',
+                jis: 'SCR415',
+                chem: {
+                    C: [0.14, 0.19], Si: [0, 0.40], Mn: [1.00, 1.30], P: [0, 0.025], S: [0, 0.035], Cr: [0.80, 1.10]
+                },
+                mech: { rm: '800 - 1100 MPa', re: '550 MPa min', hardness: '58 - 62 HRC (مكربن)' },
+                apps: 'فولاذ كربنة (Case Hardening) لصناعة التروس، المسننات، أعمدة الكامات، والمفاصل الميكانيكية.'
+            },
+            {
+                id: '1.8159',
+                matrix: 'Fe',
+                category: 'فولاذ سبائكي',
+                dinNr: '1.8159',
+                dinSym: '51CrV4',
+                aisi: '6150',
+                gost: '50ХГФА',
+                jis: 'SUP10',
+                chem: {
+                    C: [0.47, 0.55], Si: [0, 0.40], Mn: [0.70, 1.10], P: [0, 0.025], S: [0, 0.025], Cr: [0.90, 1.20], V: [0.10, 0.25]
+                },
+                mech: { rm: '1350 - 1650 MPa', re: '1150 MPa min', hardness: '42 - 50 HRC' },
+                apps: 'النوابض الورقية والحلزونية عالية الإجهاد، قضبان الالتواء، ومفاتيح الربط الصناعية.'
+            },
+            {
+                id: '1.6582',
+                matrix: 'Fe',
+                category: 'فولاذ سبائكي',
+                dinNr: '1.6582',
+                dinSym: '34CrNiMo6',
+                aisi: '4340',
+                gost: '38Х2Н2МА',
+                jis: 'SNCM439',
+                chem: {
+                    C: [0.30, 0.38], Si: [0, 0.40], Mn: [0.50, 0.80], P: [0, 0.025], S: [0, 0.035], Cr: [1.30, 1.70], Ni: [1.30, 1.70], Mo: [0.15, 0.30]
+                },
+                mech: { rm: '1000 - 1200 MPa', re: '800 MPa min', hardness: '300 - 360 HB' },
+                apps: 'الأعمدة الضخمة للتوربينات، مكونات الطيران، التروس الثقيلة المعرضة للصدمات.'
+            },
+
+            // --- Tool & Bearing Steels ---
+            {
+                id: '1.2379',
+                matrix: 'Fe',
+                category: 'فولاذ عدد وقوالب',
+                dinNr: '1.2379',
+                dinSym: 'X153CrMoV12',
+                aisi: 'D2',
+                gost: 'Х12МФ',
+                jis: 'SKD11',
+                chem: {
+                    C: [1.45, 1.60], Si: [0.10, 0.60], Mn: [0.20, 0.60], P: [0, 0.030], S: [0, 0.030], Cr: [11.00, 13.00], Mo: [0.70, 1.00], V: [0.70, 1.00]
+                },
+                mech: { rm: '1900 - 2200 MPa', re: '1650 MPa', hardness: '58 - 62 HRC' },
+                apps: 'قوالب القص والتشكيل على البارد، سكاكين التقطيع الصناعية، وأدوات السحب عالية المقاومة للتآكل.'
+            },
+            {
+                id: '1.2344',
+                matrix: 'Fe',
+                category: 'فولاذ عدد وقوالب',
+                dinNr: '1.2344',
+                dinSym: 'X40CrMoV5-1',
+                aisi: 'H13',
+                gost: '4Х5МФ1С',
+                jis: 'SKD61',
+                chem: {
+                    C: [0.35, 0.42], Si: [0.80, 1.20], Mn: [0.25, 0.50], P: [0, 0.030], S: [0, 0.020], Cr: [4.80, 5.50], Mo: [1.20, 1.50], V: [0.85, 1.15]
+                },
+                mech: { rm: '1500 - 1800 MPa', re: '1300 MPa', hardness: '48 - 52 HRC' },
+                apps: 'قوالب السباكة بالضغط (Die Casting) للألومنيوم والزنك، وقوالب البثق والتشكيل على الساخن.'
+            },
+            {
+                id: '1.3505',
+                matrix: 'Fe',
+                category: 'فولاذ عدد وقوالب',
+                dinNr: '1.3505',
+                dinSym: '100Cr6',
+                aisi: '52100',
+                gost: 'ШХ15',
+                jis: 'SUJ2',
+                chem: {
+                    C: [0.93, 1.05], Si: [0.15, 0.35], Mn: [0.25, 0.45], P: [0, 0.025], S: [0, 0.015], Cr: [1.35, 1.60], Mo: [0, 0.10]
+                },
+                mech: { rm: '2000 MPa', re: '1700 MPa', hardness: '60 - 64 HRC' },
+                apps: 'كرات وحلقات المدحرجات (Rulman / Bearings)، أسطوانات الدرفلة، ومقاييس الفحص الدقيقة.'
+            },
+
+            // --- Stainless Steels ---
+            {
+                id: '1.4301',
+                matrix: 'Fe',
+                category: 'فولاذ مقاوم للصدأ',
+                dinNr: '1.4301',
+                dinSym: 'X5CrNi18-10',
+                aisi: '304',
+                gost: '08Х18Н10',
+                jis: 'SUS304',
+                chem: {
+                    C: [0, 0.07], Si: [0, 1.00], Mn: [0, 2.00], P: [0, 0.045], S: [0, 0.030], Cr: [17.50, 19.50], Ni: [8.00, 10.50]
+                },
+                mech: { rm: '500 - 700 MPa', re: '190 MPa min', hardness: '150 - 190 HB' },
+                apps: 'الصناعات الغذائية، خزانات الألبان والمشروبات، المعدات الطبية، والتطبيقات المعمارية.'
+            },
+            {
+                id: '1.4404',
+                matrix: 'Fe',
+                category: 'فولاذ مقاوم للصدأ',
+                dinNr: '1.4404',
+                dinSym: 'X2CrNiMo17-12-2',
+                aisi: '316L',
+                gost: '03Х17Н14М3',
+                jis: 'SUS316L',
+                chem: {
+                    C: [0, 0.03], Si: [0, 1.00], Mn: [0, 2.00], P: [0, 0.045], S: [0, 0.030], Cr: [16.50, 18.50], Ni: [10.00, 13.00], Mo: [2.00, 2.50]
+                },
+                mech: { rm: '500 - 700 MPa', re: '200 MPa min', hardness: '150 - 190 HB' },
+                apps: 'البيئات البحرية والكلوريدات، الصناعات الدوائية والكيميائية، والمبادلات الحرارية.'
+            },
+            {
+                id: '1.4016',
+                matrix: 'Fe',
+                category: 'فولاذ مقاوم للصدأ',
+                dinNr: '1.4016',
+                dinSym: 'X6Cr17',
+                aisi: '430',
+                gost: '12Х17',
+                jis: 'SUS430',
+                chem: {
+                    C: [0, 0.08], Si: [0, 1.00], Mn: [0, 1.00], P: [0, 0.040], S: [0, 0.030], Cr: [16.00, 18.00]
+                },
+                mech: { rm: '450 - 600 MPa', re: '260 MPa min', hardness: '140 - 180 HB' },
+                apps: 'ستانلس مغناطيسي (Ferritic) للأجهزة المنزلية، أحواض الغسيل، والديكورات الداخلية.'
+            },
+            {
+                id: '1.4021',
+                matrix: 'Fe',
+                category: 'فولاذ مقاوم للصدأ',
+                dinNr: '1.4021',
+                dinSym: 'X20Cr13',
+                aisi: '420',
+                gost: '20Х13',
+                jis: 'SUS420J1',
+                chem: {
+                    C: [0.16, 0.25], Si: [0, 1.00], Mn: [0, 1.50], P: [0, 0.040], S: [0, 0.030], Cr: [12.00, 14.00]
+                },
+                mech: { rm: '700 - 950 MPa', re: '500 MPa min', hardness: '45 - 50 HRC (مقسى)' },
+                apps: 'السكاكين، الأدوات الجراحية، ريش التوربينات البخارية، وأعمدة المضخات.'
+            },
+
+            // --- Non-Ferrous: Aluminum Alloys ---
+            {
+                id: 'AL-6061',
+                matrix: 'Al',
+                category: 'سبائك غير حديدية',
+                dinNr: '3.3211',
+                dinSym: 'EN AW-6061 (AlMg1SiCu)',
+                aisi: 'AA 6061',
+                gost: 'АД33',
+                jis: 'A6061',
+                chem: {
+                    Si: [0.40, 0.80], Cu: [0.15, 0.40], Mn: [0, 0.15], Mg: [0.80, 1.20], Cr: [0.04, 0.35], Zn: [0, 0.25], Ti: [0, 0.15]
+                },
+                mech: { rm: '290 - 310 MPa (T6)', re: '240 - 275 MPa', hardness: '95 HB' },
+                apps: 'الهياكل الهندسية للألومنيوم، قطع التشغيل CNC، القوارب، وهياكل المركبات.'
+            },
+            {
+                id: 'AL-7075',
+                matrix: 'Al',
+                category: 'سبائك غير حديدية',
+                dinNr: '3.4365',
+                dinSym: 'EN AW-7075 (AlZn5.5MgCu)',
+                aisi: 'AA 7075',
+                gost: 'В95',
+                jis: 'A7075',
+                chem: {
+                    Si: [0, 0.40], Cu: [1.20, 2.00], Mn: [0, 0.30], Mg: [2.10, 2.90], Cr: [0.18, 0.28], Zn: [5.10, 6.10], Ti: [0, 0.20]
+                },
+                mech: { rm: '540 - 570 MPa (T6)', re: '460 - 500 MPa', hardness: '150 HB' },
+                apps: 'صناعة الطيران والفضاء، القوالب عالية المقاومة، والمكونات الميكانيكية فائقة القوة.'
+            },
+
+            // --- Non-Ferrous: Copper / Brass Alloys ---
+            {
+                id: 'CW614N',
+                matrix: 'Cu',
+                category: 'سبائك غير حديدية',
+                dinNr: '2.0401',
+                dinSym: 'CuZn39Pb3 (CW614N)',
+                aisi: 'C38500',
+                gost: 'ЛС59-1',
+                jis: 'C3604',
+                chem: {
+                    Zn: [37.00, 40.00], Ni: [0, 0.30], Al: [0, 0.05]
+                },
+                mech: { rm: '380 - 460 MPa', re: '160 - 250 MPa', hardness: '100 - 130 HB' },
+                apps: 'نحاس أصفر سهل الخراطة (Free-Cutting Brass) للصمامات، التوصيلات الصحية، والقطع المخروطة آلياً.'
+            }
+        ];
+
+        // 3. Application State
+        let alloysDB = [];
+        let currentTab = 'spectrolab';
+
+        // 4. Initialization
+        window.onload = function () {
+            initTheme();
+            loadDatabase();
+            renderSpectrometerChannels();
+            renderCustomFormElements();
+            populateTargetGradeDropdown();
+            renderDatabaseTable();
+            updateBalanceElement();
+            
+            // Set print timestamp
+            const now = new Date();
+            document.getElementById('print-timestamp').textContent = `Report Date: ${now.toLocaleDateString('en-GB')} ${now.toLocaleTimeString('en-GB')}`;
+        };
+
+        // Load from localStorage or fallback to defaults
+        function loadDatabase() {
+            const saved = localStorage.getItem('spectrolab_alloys_db_v1');
+            if (saved) {
+                try {
+                    alloysDB = JSON.parse(saved);
+                } catch (e) {
+                    alloysDB = [...DEFAULT_ALLOYS];
+                }
+            } else {
+                alloysDB = [...DEFAULT_ALLOYS];
+                saveDatabaseToStorage();
+            }
+            updateDbBadge();
+        }
+
+        function saveDatabaseToStorage() {
+            localStorage.setItem('spectrolab_alloys_db_v1', JSON.stringify(alloysDB));
+            updateDbBadge();
+            populateTargetGradeDropdown();
+        }
+
+        function updateDbBadge() {
+            document.getElementById('db-count-badge').textContent = alloysDB.length;
+        }
+
+        // Theme Management
+        function initTheme() {
+            if (localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                document.documentElement.classList.add('dark');
+                document.getElementById('theme-icon').classList.replace('fa-moon', 'fa-sun');
+            }
+        }
+
+        function toggleDarkMode() {
+            const html = document.documentElement;
+            const icon = document.getElementById('theme-icon');
+            if (html.classList.contains('dark')) {
+                html.classList.remove('dark');
+                localStorage.setItem('theme', 'light');
+                icon.classList.replace('fa-sun', 'fa-moon');
+            } else {
+                html.classList.add('dark');
+                localStorage.setItem('theme', 'dark');
+                icon.classList.replace('fa-moon', 'fa-sun');
+            }
+        }
+
+        // Tab Navigation
+        function switchTab(tabName) {
+            currentTab = tabName;
+            document.getElementById('view-spectrolab').classList.toggle('hidden', tabName !== 'spectrolab');
+            document.getElementById('view-database').classList.toggle('hidden', tabName !== 'database');
+
+            const tabSpec = document.getElementById('tab-spectrolab');
+            const tabDb = document.getElementById('tab-database');
+
+            if (tabName === 'spectrolab') {
+                tabSpec.className = 'tab-btn px-4 py-2.5 text-sm font-bold border-b-2 border-sky-400 text-sky-400 flex items-center gap-2 whitespace-nowrap transition';
+                tabDb.className = 'tab-btn px-4 py-2.5 text-sm font-semibold border-b-2 border-transparent text-slate-300 hover:text-white flex items-center gap-2 whitespace-nowrap transition';
+            } else {
+                tabDb.className = 'tab-btn px-4 py-2.5 text-sm font-bold border-b-2 border-sky-400 text-sky-400 flex items-center gap-2 whitespace-nowrap transition';
+                tabSpec.className = 'tab-btn px-4 py-2.5 text-sm font-semibold border-b-2 border-transparent text-slate-300 hover:text-white flex items-center gap-2 whitespace-nowrap transition';
+            }
+        }
+
+        // 5. Render SPECTROLAB Input Channels
+        function renderSpectrometerChannels() {
+            const grid = document.getElementById('elements-input-grid');
+            grid.innerHTML = ELEMENTS.map(el => `
+                <div class="bg-slate-50 dark:bg-slate-900/90 p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 focus-within:border-sky-500 focus-within:ring-1 focus-within:ring-sky-500 transition">
+                    <div class="flex justify-between items-center mb-1">
+                        <span class="font-mono font-bold text-sm text-slate-800 dark:text-slate-100">${el.symbol}</span>
+                        <span class="text-[11px] text-slate-400">${el.name}</span>
+                    </div>
+                    <div class="relative">
+                        <input type="number" id="oes-el-${el.symbol}" step="${el.step}" min="0" max="100" placeholder="0.000" oninput="calculateBalance()" class="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg px-2.5 py-1.5 text-left font-mono text-sm font-semibold text-sky-700 dark:text-sky-300 focus:outline-none">
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function updateBalanceElement() {
+            const matrix = document.getElementById('oes-matrix').value;
+            document.getElementById('balance-symbol').textContent = matrix;
+            populateTargetGradeDropdown();
+            calculateBalance();
+        }
+
+        function calculateBalance() {
+            const matrix = document.getElementById('oes-matrix').value;
+            let sum = 0;
+            ELEMENTS.forEach(el => {
+                if (el.symbol !== matrix) {
+                    const val = parseFloat(document.getElementById(`oes-el-${el.symbol}`).value);
+                    if (!isNaN(val) && val > 0) sum += val;
+                }
+            });
+            const balance = Math.max(0, 100 - sum);
+            document.getElementById('balance-value').textContent = `${balance.toFixed(3)} %`;
+        }
+
+        function populateTargetGradeDropdown() {
+            const matrix = document.getElementById('oes-matrix').value;
+            const select = document.getElementById('target-grade-select');
+            const filtered = alloysDB.filter(a => a.matrix === matrix);
+            
+            select.innerHTML = `<option value="">-- بحث تلقائي شامل في سبائك (${matrix}) --</option>` +
+                filtered.map(a => `<option value="${a.id}">${a.dinNr} | ${a.dinSym} ${a.aisi ? '(AISI ' + a.aisi + ')' : ''}</option>`).join('');
+        }
+
+        // Quick Presets for Lab Demonstration
+        function loadPreset(type) {
+            clearSpectrometerInputs(false);
+            if (type === '1045') {
+                document.getElementById('oes-matrix').value = 'Fe';
+                document.getElementById('sample-id').value = 'SP-2026-C45';
+                setElVal('C', 0.455);
+                setElVal('Si', 0.24);
+                setElVal('Mn', 0.68);
+                setElVal('P', 0.018);
+                setElVal('S', 0.022);
+                setElVal('Cr', 0.12);
+                setElVal('Ni', 0.09);
+            } else if (type === '304') {
+                document.getElementById('oes-matrix').value = 'Fe';
+                document.getElementById('sample-id').value = 'SP-2026-SS304';
+                setElVal('C', 0.042);
+                setElVal('Si', 0.48);
+                setElVal('Mn', 1.35);
+                setElVal('P', 0.028);
+                setElVal('S', 0.012);
+                setElVal('Cr', 18.45);
+                setElVal('Ni', 8.65);
+            } else if (type === '4140') {
+                document.getElementById('oes-matrix').value = 'Fe';
+                document.getElementById('sample-id').value = 'SP-2026-4140';
+                setElVal('C', 0.41);
+                setElVal('Si', 0.26);
+                setElVal('Mn', 0.78);
+                setElVal('P', 0.015);
+                setElVal('S', 0.014);
+                setElVal('Cr', 1.05);
+                setElVal('Mo', 0.22);
+            } else if (type === '6061') {
+                document.getElementById('oes-matrix').value = 'Al';
+                document.getElementById('sample-id').value = 'SP-2026-AL61';
+                setElVal('Si', 0.62);
+                setElVal('Cu', 0.28);
+                setElVal('Mn', 0.08);
+                setElVal('Mg', 0.98);
+                setElVal('Cr', 0.19);
+                setElVal('Zn', 0.05);
+            }
+            updateBalanceElement();
+            runSpectrometerMatch();
+            showToast('تم تحميل قراءة العينة وتشغيل المطابقة الآلية', 'info');
+        }
+
+        function setElVal(sym, val) {
+            const input = document.getElementById(`oes-el-${sym}`);
+            if (input) input.value = val;
+        }
+
+        function clearSpectrometerInputs(hideResults = true) {
+            ELEMENTS.forEach(el => {
+                document.getElementById(`oes-el-${el.symbol}`).value = '';
+            });
+            document.getElementById('sample-id').value = '';
+            document.getElementById('target-grade-select').value = '';
+            calculateBalance();
+            if (hideResults) {
+                document.getElementById('match-results-container').classList.add('hidden');
+            }
+        }
+
+        // 6. Core Metallurgical Matching Algorithm
+        function runSpectrometerMatch() {
+            const matrix = document.getElementById('oes-matrix').value;
+            const targetId = document.getElementById('target-grade-select').value;
+            
+            // Collect entered readings
+            const readings = {};
+            let hasInput = false;
+            ELEMENTS.forEach(el => {
+                if (el.symbol !== matrix) {
+                    const raw = document.getElementById(`oes-el-${el.symbol}`).value;
+                    if (raw !== '' && !isNaN(parseFloat(raw))) {
+                        readings[el.symbol] = parseFloat(raw);
+                        hasInput = true;
+                    }
+                }
+            });
+
+            if (!hasInput) {
+                showToast('يرجى إدخال قيمة عنصر واحد على الأقل من قراءات جهاز SPECTROLAB', 'warning');
+                return;
+            }
+
+            // Filter candidate alloys by selected matrix
+            const candidates = alloysDB.filter(a => a.matrix === matrix);
+            if (candidates.length === 0) {
+                showToast('لا توجد سبائك مسجلة لهذا المعدن الأساسي', 'error');
+                return;
+            }
+
+            // Score each candidate alloy
+            const scoredResults = candidates.map(alloy => {
+                return evaluateAlloyMatch(alloy, readings);
+            });
+
+            // Sort by match score descending
+            scoredResults.sort((a, b) => b.score - a.score);
+
+            // Determine primary display alloy (either user-selected target or #1 top match)
+            let primaryResult = scoredResults[0];
+            if (targetId) {
+                const found = scoredResults.find(r => r.alloy.id === targetId);
+                if (found) primaryResult = found;
+            }
+
+            renderMatchResults(primaryResult, scoredResults.filter(r => r.alloy.id !== primaryResult.alloy.id).slice(0, 6));
+        }
+
+        function evaluateAlloyMatch(alloy, readings) {
+            let totalWeight = 0;
+            let earnedWeight = 0;
+            const elementAnalysis = [];
+
+            // Major alloying elements carry higher identification weight
+            const majorElements = ['C', 'Cr', 'Ni', 'Mo', 'Mn', 'Si', 'Mg', 'Zn', 'Cu'];
+
+            // Check every element defined in the alloy standard OR entered by user
+            const allCheckedSymbols = new Set([...Object.keys(alloy.chem), ...Object.keys(readings)]);
+
+            allCheckedSymbols.forEach(sym => {
+                const range = alloy.chem[sym]; // [min, max] or undefined
+                const measured = readings[sym]; // number or undefined
+                const weight = majorElements.includes(sym) ? 2.5 : 1.0;
+
+                if (range !== undefined) {
+                    const [min, max] = range;
+                    totalWeight += weight;
+
+                    if (measured === undefined) {
+                        // Element expected by standard, not entered by user
+                        if (min === 0) {
+                            // Residual/Max-only element not entered -> assumed within spec
+                            earnedWeight += weight * 0.95;
+                            elementAnalysis.push({ sym, measured: null, min, max, status: 'OK_UNMEASURED' });
+                        } else {
+                            // Required minimum element missing in input
+                            earnedWeight += weight * 0.2;
+                            elementAnalysis.push({ sym, measured: null, min, max, status: 'MISSING' });
+                        }
+                    } else {
+                        // Both standard range and measured value exist
+                        if (measured >= min && measured <= max) {
+                            earnedWeight += weight;
+                            elementAnalysis.push({ sym, measured, min, max, status: 'PASS' });
+                        } else {
+                            // Calculate relative deviation
+                            const span = Math.max(max - min, 0.05);
+                            const diff = measured < min ? (min - measured) : (measured - max);
+                            const penalty = Math.min(1, diff / (span * 1.5));
+                            earnedWeight += weight * Math.max(0, 1 - penalty);
+                            elementAnalysis.push({
+                                sym,
+                                measured,
+                                min,
+                                max,
+                                status: measured < min ? 'LOW' : 'HIGH',
+                                diff: measured < min ? -(min - measured) : +(measured - max)
+                            });
+                        }
+                    }
+                } else if (measured !== undefined && measured > 0.05) {
+                    // User measured significant amount of an element NOT specified in this grade (e.g., high Cr in plain carbon steel)
+                    totalWeight += weight;
+                    const penalty = Math.min(1, measured / 1.0);
+                    earnedWeight += weight * Math.max(0, 1 - penalty);
+                    elementAnalysis.push({ sym, measured, min: 0, max: 0, status: 'UNEXPECTED', diff: measured });
+                }
+            });
+
+            const score = totalWeight > 0 ? Math.round((earnedWeight / totalWeight) * 100) : 0;
+            const outOfSpecCount = elementAnalysis.filter(e => ['LOW', 'HIGH', 'UNEXPECTED'].includes(e.status)).length;
+
+            return {
+                alloy,
+                score,
+                outOfSpecCount,
+                elementAnalysis
+            };
+        }
+
+        function renderMatchResults(primary, runnerUps) {
+            const container = document.getElementById('match-results-container');
+            container.classList.remove('hidden');
+
+            const { alloy, score, outOfSpecCount, elementAnalysis } = primary;
+            const sampleId = document.getElementById('sample-id').value || 'عينة غير مرقمة';
+
+            // Overall Status Badge
+            let statusBadge = '';
+            if (outOfSpecCount === 0 && score >= 90) {
+                statusBadge = `<span class="px-3 py-1.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700 flex items-center gap-1.5"><i class="fa-solid fa-circle-check"></i> مطابقة للمواصفة (PASS) — نسبة التطابق ${score}%</span>`;
+            } else if (score >= 70) {
+                statusBadge = `<span class="px-3 py-1.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300 border border-amber-300 dark:border-amber-700 flex items-center gap-1.5"><i class="fa-solid fa-triangle-exclamation"></i> مطابقة مع وجود تجاوزات (${outOfSpecCount} عناصر) — ${score}%</span>`;
+            } else {
+                statusBadge = `<span class="px-3 py-1.5 rounded-full text-xs font-bold bg-rose-100 text-rose-800 dark:bg-rose-900/50 dark:text-rose-300 border border-rose-300 dark:border-rose-700 flex items-center gap-1.5"><i class="fa-solid fa-circle-xmark"></i> خارج المواصفة (OUT OF SPEC) — ${score}%</span>`;
+            }
+
+            // Build Element Comparison Table Rows
+            const rowsHtml = elementAnalysis.map(item => {
+                let rowClass = '';
+                let badge = '';
+                let measuredText = item.measured !== null ? `<span class="font-mono font-bold">${item.measured.toFixed(3)}%</span>` : `<span class="text-slate-400 text-xs">غير مقاس</span>`;
+                let rangeText = item.status === 'UNEXPECTED' ? `<span class="font-mono text-xs text-slate-400">غير محدد (0%)</span>` : `<span class="font-mono text-xs">${item.min.toFixed(3)} - ${item.max.toFixed(3)}%</span>`;
+
+                if (item.status === 'PASS') {
+                    rowClass = 'bg-emerald-50/40 dark:bg-emerald-950/20';
+                    badge = `<span class="px-2 py-0.5 rounded text-xs font-bold bg-emerald-100 text-emerald-700 dark:bg-emerald-900/60 dark:text-emerald-300"><i class="fa-solid fa-check"></i> مطابق</span>`;
+                } else if (item.status === 'LOW') {
+                    rowClass = 'bg-rose-50/60 dark:bg-rose-950/30';
+                    badge = `<span class="px-2 py-0.5 rounded text-xs font-bold bg-rose-100 text-rose-700 dark:bg-rose-900/60 dark:text-rose-300 ltr-code"><i class="fa-solid fa-arrow-down"></i> منخفض (${item.diff.toFixed(3)})</span>`;
+                } else if (item.status === 'HIGH' || item.status === 'UNEXPECTED') {
+                    rowClass = 'bg-rose-50/60 dark:bg-rose-950/30';
+                    badge = `<span class="px-2 py-0.5 rounded text-xs font-bold bg-rose-100 text-rose-700 dark:bg-rose-900/60 dark:text-rose-300 ltr-code"><i class="fa-solid fa-arrow-up"></i> مرتفع (+${item.diff.toFixed(3)})</span>`;
+                } else if (item.status === 'MISSING') {
+                    rowClass = 'bg-amber-50/40 dark:bg-amber-950/20';
+                    badge = `<span class="px-2 py-0.5 rounded text-xs font-semibold bg-amber-100 text-amber-700 dark:bg-amber-900/50 dark:text-amber-300">مطلوب بالمواصفة</span>`;
+                } else {
+                    badge = `<span class="px-2 py-0.5 rounded text-xs text-slate-500 bg-slate-100 dark:bg-slate-800">ضمن الحد الأقصى</span>`;
+                }
+
+                return `
+                    <tr class="border-b border-slate-200 dark:border-slate-700 ${rowClass}">
+                        <td class="py-2.5 px-3 font-mono font-bold text-sm text-slate-800 dark:text-slate-100">${item.sym}</td>
+                        <td class="py-2.5 px-3">${measuredText}</td>
+                        <td class="py-2.5 px-3">${rangeText}</td>
+                        <td class="py-2.5 px-3 text-left">${badge}</td>
+                    </tr>
+                `;
+            }).join('');
+
+            document.getElementById('best-match-card').innerHTML = `
+                <div class="flex flex-wrap items-start justify-between gap-4 pb-4 mb-4 border-b border-slate-200 dark:border-slate-700">
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2 mb-1">
+                            <span class="text-xs font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400">نتيجة المطابقة الأساسية — العينة: <span class="font-mono">${sampleId}</span></span>
+                        </div>
+                        <h3 class="text-2xl font-extrabold text-slate-900 dark:text-white flex flex-wrap items-center gap-3">
+                            <span class="ltr-code text-sky-600 dark:text-sky-400">${alloy.dinNr}</span>
+                            <span>|</span>
+                            <span class="ltr-code">${alloy.dinSym}</span>
+                        </h3>
+                        <div class="flex flex-wrap gap-2 mt-2 text-xs">
+                            ${alloy.aisi ? `<span class="px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-700 font-mono font-semibold">AISI/ASTM: <strong>${alloy.aisi}</strong></span>` : ''}
+                            ${alloy.gost ? `<span class="px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-700 font-mono font-semibold">GOST: <strong>${alloy.gost}</strong></span>` : ''}
+                            ${alloy.jis ? `<span class="px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-700 font-mono font-semibold">JIS: <strong>${alloy.jis}</strong></span>` : ''}
+                            <span class="px-2.5 py-1 rounded-md bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 font-semibold">${alloy.category}</span>
+                        </div>
+                    </div>
+                    <div class="flex flex-col items-end gap-2">
+                        ${statusBadge}
+                        <button onclick="openAlloyDetail('${alloy.id}')" class="text-xs text-sky-600 dark:text-sky-400 hover:underline font-semibold no-print">
+                            <i class="fa-solid fa-file-lines"></i> عرض البطاقة الفنية والخواص الميكانيكية الكاملة
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <!-- Elemental Tolerance Comparison Table -->
+                    <div class="lg:col-span-8 overflow-x-auto">
+                        <h4 class="text-xs font-bold text-slate-500 uppercase mb-2">مقارنة قراءة SPECTROLAB مع حدود المواصفة القياسية</h4>
+                        <table class="w-full text-right border border-slate-200 dark:border-slate-700 rounded-lg overflow-hidden">
+                            <thead class="bg-slate-100 dark:bg-slate-900 text-xs font-bold text-slate-600 dark:text-slate-300">
+                                <tr>
+                                    <th class="py-2 px-3">العنصر</th>
+                                    <th class="py-2 px-3">قراءة الجهاز (wt%)</th>
+                                    <th class="py-2 px-3">حدود المواصفة (Min-Max)</th>
+                                    <th class="py-2 px-3 text-left">حالة التجاوز</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${rowsHtml}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Mechanical Properties & Applications Summary -->
+                    <div class="lg:col-span-4 space-y-4">
+                        <div class="bg-slate-50 dark:bg-slate-900/70 p-4 rounded-xl border border-slate-200 dark:border-slate-700">
+                            <h4 class="text-xs font-bold text-slate-500 uppercase mb-3 flex items-center gap-1.5">
+                                <i class="fa-solid fa-dumbbell text-sky-500"></i> الخواص الميكانيكية المرجعية
+                            </h4>
+                            <div class="space-y-2.5 text-sm">
+                                <div class="flex justify-between border-b border-slate-200 dark:border-slate-700 pb-1.5">
+                                    <span class="text-slate-500">مقاومة الشد (Rm):</span>
+                                    <span class="font-mono font-bold">${alloy.mech?.rm || '—'}</span>
+                                </div>
+                                <div class="flex justify-between border-b border-slate-200 dark:border-slate-700 pb-1.5">
+                                    <span class="text-slate-500">إجهاد الخضوع (Re):</span>
+                                    <span class="font-mono font-bold">${alloy.mech?.re || '—'}</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-slate-500">الصلادة (Hardness):</span>
+                                    <span class="font-mono font-bold text-sky-600 dark:text-sky-400">${alloy.mech?.hardness || '—'}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-slate-50 dark:bg-slate-900/70 p-4 rounded-xl border border-slate-200 dark:border-slate-700">
+                            <h4 class="text-xs font-bold text-slate-500 uppercase mb-2 flex items-center gap-1.5">
+                                <i class="fa-solid fa-industry text-amber-500"></i> التطبيقات الصناعية
+                            </h4>
+                            <p class="text-xs leading-relaxed text-slate-700 dark:text-slate-300">${alloy.apps || 'غير محدد'}</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            // Render Runner-Up Alternatives
+            const runnerUpHtml = runnerUps.map(item => {
+                const a = item.alloy;
+                const badgeColor = item.score >= 85 ? 'text-emerald-600 bg-emerald-50 dark:bg-emerald-900/30 dark:text-emerald-300' :
+                                   item.score >= 65 ? 'text-amber-600 bg-amber-50 dark:bg-amber-900/30 dark:text-amber-300' :
+                                   'text-slate-600 bg-slate-100 dark:bg-slate-700 dark:text-slate-300';
+                return `
+                    <div onclick="selectRunnerUpAsTarget('${a.id}')" class="cursor-pointer p-4 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-sky-500 dark:hover:border-sky-500 bg-slate-50/50 dark:bg-slate-900/40 transition flex flex-col justify-between">
+                        <div>
+                            <div class="flex justify-between items-start gap-2 mb-2">
+                                <span class="font-mono font-bold text-base text-sky-600 dark:text-sky-400">${a.dinNr}</span>
+                                <span class="px-2 py-0.5 rounded-md text-xs font-mono font-bold ${badgeColor}">${item.score}% تطابق</span>
+                            </div>
+                            <div class="font-mono font-bold text-sm text-slate-800 dark:text-slate-100 mb-1">${a.dinSym}</div>
+                            <div class="text-xs text-slate-500 dark:text-slate-400 font-mono">
+                                ${a.aisi ? `AISI: ${a.aisi}` : ''} ${a.gost ? `| GOST: ${a.gost}` : ''}
+                            </div>
+                        </div>
+                        <div class="mt-3 pt-2 border-t border-slate-200 dark:border-slate-700 flex justify-between items-center text-xs text-sky-600 dark:text-sky-400 font-semibold">
+                            <span>فحص التجاوزات لهذه السبيكة</span>
+                            <i class="fa-solid fa-arrow-left"></i>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('runner-up-list').innerHTML = runnerUpHtml || '<p class="text-sm text-slate-500">لا توجد بدائل إضافية.</p>';
+            container.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function selectRunnerUpAsTarget(id) {
+            document.getElementById('target-grade-select').value = id;
+            runSpectrometerMatch();
+        }
+
+        // 7. Key to Steel Comprehensive Table Rendering
+        function renderDatabaseTable() {
+            const query = document.getElementById('db-search-input').value.trim().toLowerCase();
+            const matrixFilter = document.getElementById('filter-matrix').value;
+            const catFilter = document.getElementById('filter-category').value;
+
+            const filtered = alloysDB.filter(a => {
+                if (matrixFilter !== 'ALL' && a.matrix !== matrixFilter) return false;
+                if (catFilter !== 'ALL' && a.category !== catFilter) return false;
+                if (!query) return true;
+
+                const searchable = [
+                    a.dinNr, a.dinSym, a.aisi, a.gost, a.jis, a.category, a.apps
+                ].filter(Boolean).join(' ').toLowerCase();
+
+                return searchable.includes(query);
+            });
+
+            const tbody = document.getElementById('database-table-body');
+            const emptyState = document.getElementById('empty-db-state');
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            tbody.innerHTML = filtered.map(a => {
+                // Format key chemical elements summary
+                const chemBadges = Object.entries(a.chem).slice(0, 5).map(([sym, [min, max]]) => {
+                    const rangeStr = min === 0 ? `≤${max}` : `${min}-${max}`;
+                    return `<span class="inline-block px-1.5 py-0.5 bg-slate-100 dark:bg-slate-700/80 rounded text-[11px] font-mono mr-1 mb-1"><strong>${sym}:</strong>${rangeStr}</span>`;
+                }).join('');
+
+                return `
+                    <tr class="hover:bg-slate-50 dark:hover:bg-slate-700/40 transition">
+                        <td class="py-3 px-4 font-mono font-bold text-sky-600 dark:text-sky-400 whitespace-nowrap">${a.dinNr}</td>
+                        <td class="py-3 px-4 font-mono font-bold text-slate-900 dark:text-white whitespace-nowrap">${a.dinSym}</td>
+                        <td class="py-3 px-4 font-mono text-xs font-semibold text-slate-700 dark:text-slate-300">${a.aisi || '—'}</td>
+                        <td class="py-3 px-4 font-mono text-xs text-slate-600 dark:text-slate-400">
+                            <div>${a.gost ? `GOST: ${a.gost}` : ''}</div>
+                            <div>${a.jis ? `JIS: ${a.jis}` : ''}</div>
+                        </td>
+                        <td class="py-3 px-4">
+                            <span class="px-2 py-1 rounded-md text-xs font-semibold bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 whitespace-nowrap">${a.category}</span>
+                        </td>
+                        <td class="py-3 px-4 max-w-xs">${chemBadges}</td>
+                        <td class="py-3 px-4 text-center whitespace-nowrap no-print">
+                            <div class="flex items-center justify-center gap-1.5">
+                                <button onclick="openAlloyDetail('${a.id}')" title="عرض البطاقة الفنية الكاملة" class="p-2 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 dark:bg-sky-900/40 dark:text-sky-300 transition">
+                                    <i class="fa-solid fa-eye"></i>
+                                </button>
+                                <button onclick="testAlloyInSpectrolab('${a.id}')" title="اختبار في مطابقة SPECTROLAB" class="p-2 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300 transition">
+                                    <i class="fa-solid fa-microscope"></i>
+                                </button>
+                                ${a.isCustom ? `
+                                <button onclick="deleteCustomAlloy('${a.id}')" title="حذف السبيكة المخصصة" class="p-2 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300 transition">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>` : ''}
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function testAlloyInSpectrolab(id) {
+            const alloy = alloysDB.find(a => a.id === id);
+            if (!alloy) return;
+            switchTab('spectrolab');
+            document.getElementById('oes-matrix').value = alloy.matrix;
+            updateBalanceElement();
+            document.getElementById('target-grade-select').value = alloy.id;
+            showToast(`تم تحديد ${alloy.dinSym} كمواصفة مستهدفة للمقارنة`, 'info');
+        }
+
+        // 8. Alloy Datasheet Detail Modal
+        function openAlloyDetail(id) {
+            const a = alloysDB.find(item => item.id === id);
+            if (!a) return;
+
+            const chemRows = Object.entries(a.chem).map(([sym, [min, max]]) => `
+                <tr class="border-b border-slate-200 dark:border-slate-700">
+                    <td class="py-2 px-4 font-mono font-bold text-sky-600 dark:text-sky-400">${sym}</td>
+                    <td class="py-2 px-4 font-mono text-sm">${min.toFixed(3)} %</td>
+                    <td class="py-2 px-4 font-mono text-sm">${max.toFixed(3)} %</td>
+                </tr>
+            `).join('');
+
+            document.getElementById('alloy-detail-content').innerHTML = `
+                <div class="bg-slate-900 text-white px-6 py-4 flex items-center justify-between">
+                    <div>
+                        <span class="text-xs font-mono text-sky-400 uppercase">${a.category} | Matrix: ${a.matrix}</span>
+                        <h3 class="text-xl font-extrabold font-mono mt-0.5">${a.dinNr} — ${a.dinSym}</h3>
+                    </div>
+                    <button onclick="closeAlloyDetail()" class="text-slate-400 hover:text-white text-xl">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+
+                <div class="p-6 space-y-6 max-h-[80vh] overflow-y-auto">
+                    <!-- International Standards Grid -->
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                            <div class="text-xs text-slate-500">DIN / EN رقم</div>
+                            <div class="font-mono font-bold text-base mt-0.5">${a.dinNr}</div>
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                            <div class="text-xs text-slate-500">AISI / SAE / ASTM</div>
+                            <div class="font-mono font-bold text-base mt-0.5">${a.aisi || '—'}</div>
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                            <div class="text-xs text-slate-500">GOST (الروسي)</div>
+                            <div class="font-mono font-bold text-base mt-0.5">${a.gost || '—'}</div>
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                            <div class="text-xs text-slate-500">JIS (الياباني)</div>
+                            <div class="font-mono font-bold text-base mt-0.5">${a.jis || '—'}</div>
+                        </div>
+                    </div>
+
+                    <!-- Composition & Mechanical Split -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <h4 class="text-sm font-bold mb-2 flex items-center gap-2">
+                                <i class="fa-solid fa-vial text-sky-500"></i> التركيب الكيميائي القياسي (wt%)
+                            </h4>
+                            <table class="w-full text-right border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden">
+                                <thead class="bg-slate-100 dark:bg-slate-900 text-xs font-bold">
+                                    <tr>
+                                        <th class="py-2 px-4">العنصر</th>
+                                        <th class="py-2 px-4">الحد الأدنى (Min)</th>
+                                        <th class="py-2 px-4">الحد الأقصى (Max)</th>
+                                    </tr>
+                                </thead>
+                                <tbody>${chemRows}</tbody>
+                            </table>
+                        </div>
+
+                        <div class="space-y-4">
+                            <div>
+                                <h4 class="text-sm font-bold mb-2 flex items-center gap-2">
+                                    <i class="fa-solid fa-gauge-high text-emerald-500"></i> الخواص الميكانيكية
+                                </h4>
+                                <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 space-y-3 text-sm">
+                                    <div class="flex justify-between">
+                                        <span class="text-slate-500">مقاومة الشد (Rm):</span>
+                                        <span class="font-mono font-bold">${a.mech?.rm || '—'}</span>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <span class="text-slate-500">إجهاد الخضوع (Re):</span>
+                                        <span class="font-mono font-bold">${a.mech?.re || '—'}</span>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <span class="text-slate-500">الصلادة القياسية:</span>
+                                        <span class="font-mono font-bold text-sky-600 dark:text-sky-400">${a.mech?.hardness || '—'}</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div>
+                                <h4 class="text-sm font-bold mb-2 flex items-center gap-2">
+                                    <i class="fa-solid fa-gears text-amber-500"></i> الاستخدامات الصناعية
+                                </h4>
+                                <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm leading-relaxed">
+                                    ${a.apps || 'لا توجد ملاحظات مسجلة.'}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex justify-between items-center pt-4 border-t border-slate-200 dark:border-slate-700">
+                        <button onclick="closeAlloyDetail(); testAlloyInSpectrolab('${a.id}')" class="px-4 py-2 bg-sky-600 hover:bg-sky-500 text-white text-sm font-bold rounded-lg transition">
+                            <i class="fa-solid fa-microscope"></i> استخدام للمطابقة في SPECTROLAB
+                        </button>
+                        <button onclick="closeAlloyDetail()" class="px-4 py-2 bg-slate-200 dark:bg-slate-700 text-sm font-semibold rounded-lg">إغلاق</button>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('alloy-detail-modal').classList.remove('hidden');
+        }
+
+        function closeAlloyDetail() {
+            document.getElementById('alloy-detail-modal').classList.add('hidden');
+        }
+
+        // 9. Add Custom Alloy Modal & Persistence
+        function renderCustomFormElements() {
+            const grid = document.getElementById('custom-elements-grid');
+            grid.innerHTML = ELEMENTS.map(el => `
+                <div class="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                    <div class="font-mono font-bold text-xs text-slate-700 dark:text-slate-200 mb-1.5">${el.symbol} (${el.name})</div>
+                    <div class="flex items-center gap-1.5">
+                        <input type="number" id="cust-min-${el.symbol}" step="0.001" min="0" max="100" placeholder="Min" class="w-1/2 px-2 py-1 text-xs font-mono rounded border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800">
+                        <input type="number" id="cust-max-${el.symbol}" step="0.001" min="0" max="100" placeholder="Max" class="w-1/2 px-2 py-1 text-xs font-mono rounded border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800">
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function openAddAlloyModal() {
+            document.getElementById('add-alloy-form').reset();
+            document.getElementById('add-alloy-modal').classList.remove('hidden');
+        }
+
+        function closeAddAlloyModal() {
+            document.getElementById('add-alloy-modal').classList.add('hidden');
+        }
+
+        function saveCustomAlloy(event) {
+            event.preventDefault();
+            const chem = {};
+            ELEMENTS.forEach(el => {
+                const minRaw = document.getElementById(`cust-min-${el.symbol}`).value;
+                const maxRaw = document.getElementById(`cust-max-${el.symbol}`).value;
+                if (minRaw !== '' || maxRaw !== '') {
+                    const min = minRaw !== '' ? parseFloat(minRaw) : 0;
+                    const max = maxRaw !== '' ? parseFloat(maxRaw) : min;
+                    chem[el.symbol] = [min, max];
+                }
+            });
+
+            if (Object.keys(chem).length === 0) {
+                showToast('يرجى إدخال حد عنصر كيميائي واحد على الأقل للسبيكة', 'warning');
+                return;
+            }
+
+            const newAlloy = {
+                id: 'CUST-' + Date.now(),
+                isCustom: true,
+                matrix: document.getElementById('new-matrix').value,
+                category: document.getElementById('new-category').value,
+                dinNr: document.getElementById('new-din-nr').value.trim(),
+                dinSym: document.getElementById('new-din-sym').value.trim(),
+                aisi: document.getElementById('new-aisi').value.trim(),
+                gost: document.getElementById('new-gost').value.trim(),
+                jis: document.getElementById('new-jis').value.trim(),
+                chem,
+                mech: {
+                    rm: document.getElementById('new-rm').value.trim(),
+                    re: document.getElementById('new-re').value.trim(),
+                    hardness: document.getElementById('new-hardness').value.trim()
+                },
+                apps: document.getElementById('new-apps').value.trim()
+            };
+
+            alloysDB.unshift(newAlloy);
+            saveDatabaseToStorage();
+            renderDatabaseTable();
+            closeAddAlloyModal();
+            showToast(`تمت إضافة السبيكة ${newAlloy.dinSym} بنجاح إلى قاعدة البيانات`, 'success');
+        }
+
+        function deleteCustomAlloy(id) {
+            alloysDB = alloysDB.filter(a => a.id !== id);
+            saveDatabaseToStorage();
+            renderDatabaseTable();
+            showToast('تم حذف السبيكة المخصصة', 'info');
+        }
+
+        // 10. JSON Backup Export & Import
+        function exportDatabaseJSON() {
+            const dataStr = JSON.stringify(alloysDB, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `spectrolab_key_to_steel_backup_${new Date().toISOString().slice(0, 10)}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('تم تصدير ملف النسخة الاحتياطية بنجاح', 'success');
+        }
+
+        function importDatabaseJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    if (Array.isArray(imported) && imported.length > 0 && imported[0].dinSym) {
+                        alloysDB = imported;
+                        saveDatabaseToStorage();
+                        renderDatabaseTable();
+                        showToast(`تم استيراد ${imported.length} سبيكة بنجاح`, 'success');
+                    } else {
+                        showToast('صيغة الملف غير صالحة', 'error');
+                    }
+                } catch (err) {
+                    showToast('خطأ في قراءة ملف JSON', 'error');
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        // 11. Custom Non-Blocking Toast Notification System (Replaces alert)
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const colors = {
+                info: 'bg-slate-800 text-white border-sky-500',
+                success: 'bg-emerald-800 text-white border-emerald-400',
+                warning: 'bg-amber-800 text-white border-amber-400',
+                error: 'bg-rose-800 text-white border-rose-400'
+            };
+            const icons = {
+                info: 'fa-circle-info text-sky-400',
+                success: 'fa-circle-check text-emerald-400',
+                warning: 'fa-triangle-exclamation text-amber-400',
+                error: 'fa-circle-xmark text-rose-400'
+            };
+
+            const toast = document.createElement('div');
+            toast.className = `px-4 py-3 rounded-xl shadow-lg border-r-4 flex items-center gap-3 text-sm font-semibold transition-all duration-300 ${colors[type] || colors.info}`;
+            toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info}"></i><span>${message}</span>`;
+
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+    </script>
+</body>
+</html>
